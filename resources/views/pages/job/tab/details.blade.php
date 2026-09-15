@@ -3,7 +3,7 @@
         <div class="row mb-3">
             <h3>Job Details</h3>
         </div>
-        <x-job-details label="Client" value="{{ $job->client->user->firstname }}" />
+        <x-job-details label="Client" value="{{ $job->client?->user?->firstname }}" />
         <x-job-details label="Client Cert#" value="{{ $job->cert_no }}" />
         <x-job-details label="Client UMR" value="{{ $job->jobMeasure?->umr }}" />
         <x-job-details label="Installer" value="{!! $job->installer?->user->firstname !!}" />
