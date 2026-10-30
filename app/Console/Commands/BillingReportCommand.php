@@ -2,8 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\FailedQuestion;
-use App\Models\CompletedJob;
+use App\Models\Job;
 use Illuminate\Console\Command;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
@@ -46,21 +45,25 @@ class BillingReportCommand extends Command
         $thirdParty = User::where('user_type_id', 2)
             ->get();
 
-        $nonComplianceCount = CompletedJob::whereIn('pass_fail', FailedQuestion::values())
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
+        $previousMonth = now()->subMonthNoOverflow();
+
+        $nonComplianceCount = Job::whereBetween('updated_at', [$previousMonth->copy()->startOfMonth(), $previousMonth->copy()->endOfMonth()])
+            ->where(function ($query) {
+                $query->where('job_remediation_type', 'NC')
+                    ->orWhere('job_remediation_type', 'CAT1');
+            })
             ->count();
 
         $totalUsers = $users->count() + $propertyInspector->count() + $thirdParty->count();
 
-        // $email = 'sheila.fineberg@indigo21.com';
-        $email = 'christine.carillo@indigo21.com';
-        $subject = 'AMI Charges for ' . now()->format('F Y');
-        $bcc = ['james.zarsuelo@indigo21.com'];
+        $email = 'sheila.fineberg@indigo21.com';
+        // $email = 'christine.carillo@indigo21.com';
+        $subject = 'AMI Charges for ' . $previousMonth->format('F Y');
+        $bcc = ['james.zarsuelo@indigo21.com', 'christine.carillo@indigo21.com'];
 
         $data = [
-            '_MONTH_' => now()->format('F'),
-            '_YEAR_' => now()->format('Y'),
+            '_MONTH_' => $previousMonth->format('F'),
+            '_YEAR_' => $previousMonth->format('Y'),
             '_TOTAL_USERS_' => $totalUsers,
             '_PROPERTY_INSPECTORS_' => $propertyInspector->count(),
             '_USERS_' => $users->count(),
