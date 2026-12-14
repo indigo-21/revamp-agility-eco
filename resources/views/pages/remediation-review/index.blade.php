@@ -76,6 +76,6 @@
     {{ $dataTable->scripts(attributes: ['type' => 'module']) }}
     @include('includes.datatables-scripts')
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    {{-- <script src="{{ asset('assets/js/global/table.js') }}"></script> --}}
-    <script src="{{ asset('assets/js/remediation.js') }}"></script>
+    {{-- <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script> --}}
+    <script src="{{ \App\Support\Asset::url('assets/js/remediation.js') }}"></script>
 @endsection

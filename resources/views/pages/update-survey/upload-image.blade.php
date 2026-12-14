@@ -140,5 +140,5 @@
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
     <!-- Toastr -->
     <script src="{{ asset('plugins/toastr/toastr.min.js') }}"></script>
-    <script src="{{ asset('assets/js/upload-image.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/upload-image.js') }}"></script>
 @endsection

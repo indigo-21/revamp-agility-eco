@@ -12,7 +12,7 @@
 <!-- overlayScrollbars -->
 <link rel="stylesheet" href="{{ asset('plugins/overlayScrollbars/css/OverlayScrollbars.min.css') }}">
 <!-- CSS -->
-<link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/style.css') }}">
 <style>
     .step {
         display: none;

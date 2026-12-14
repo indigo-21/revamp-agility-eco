@@ -168,5 +168,5 @@
     <script src="{{ asset('plugins/bs-custom-file-input/bs-custom-file-input.min.js') }}"></script>
     <!-- SweetAlert2 -->
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-    <script src="{{ asset('assets/js/data-validation-exception.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/data-validation-exception.js') }}"></script>
 @endsection

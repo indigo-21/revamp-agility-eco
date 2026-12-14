@@ -40,7 +40,7 @@
                                             @foreach ($clients as $client)
                                                 <option value="{{ $client->id }}"
                                                     {{ request('client_name') == (int) $client->id ? 'selected' : '' }}>
-                                                    {{ $client->user->firstname }}</option>
+                                                    {{ $client->user?->firstname }}</option>
                                             @endforeach
                                         </x-select>
                                         <div class="row mt-4">
@@ -62,7 +62,7 @@
                                     <div class="offset-md-1 col-md-4">
                                         <div class="small-box bg-white">
                                             <div class="inner">
-                                                <h3>{{ $jobs->count() }}</h3>
+                                                <h3>{{ $jobCount }}</h3>
 
                                                 <p>No. of Jobs</p>
                                             </div>
@@ -96,7 +96,7 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <table class="table table-bordered table-striped text-center">
+                                    <table id="accountReconciliationTable" class="table table-bordered table-striped text-center">
                                         <thead>
                                             <tr>
                                                 <th>Job Number</th>
@@ -111,34 +111,6 @@
                                                 <th>Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            @foreach ($jobs as $job)
-                                                <tr>
-                                                    <td>{{ $job->job_number }}</td>
-                                                    <td>
-                                                        <span
-                                                            class="right badge badge-{{ $job->jobStatus->color_scheme }}">
-                                                            {{ $job->jobStatus->description }}
-                                                        </span>
-                                                    </td>
-                                                    <td>{{ $job->client?->user->firstname }}
-                                                        {{ $job->client?->user->lastname }}</td>
-                                                    <td>{{ $job->cert_no }}</td>
-                                                    <td>{{ $job->jobMeasure?->umr }}</td>
-                                                    <td>{{ $job->propertyInspector?->user->firstname }}
-                                                        {{ $job->propertyInspector?->user->lastname }}</td>
-                                                    <td>{{ $job->property?->address1 }}, {{ $job->property?->postcode }}
-                                                    </td>
-                                                    <td>{{ $job->close_date }}</td>
-                                                    <td>{{ $job->invoiceStatus?->name ?? 'N/A' }}</td>
-                                                    <td>
-                                                        <x-button-permission type="update" :permission="$userPermission"
-                                                            class="btn btn-sm btn-warning invoiceBtn" label="Invoice"
-                                                            data-id="{{ $job->id }}" />
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
                                     </table>
                                 </div>
                             </div>
@@ -157,6 +129,29 @@
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
 
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
-    <script src="{{ asset('assets/js/account-reconciliation.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/server-table.js') }}"></script>
+    <script>
+        const canInvoice = @json($userPermission >= 2);
+
+        serverTable('#accountReconciliationTable', [
+            { data: 'job_number' },
+            { data: 'job_status' },
+            { data: 'client' },
+            { data: 'cert_no' },
+            { data: 'umr' },
+            { data: 'inspector' },
+            { data: 'address' },
+            { data: 'close_date' },
+            { data: 'invoice_status' },
+            {
+                data: null,
+                searchable: false,
+                orderable: false,
+                render: (data, type, row) => canInvoice
+                    ? `<button type="button" class="btn btn-sm btn-warning invoiceBtn" data-id="${row.id}">Invoice</button>`
+                    : '',
+            },
+        ]);
+    </script>
+    <script src="{{ \App\Support\Asset::url('assets/js/account-reconciliation.js') }}"></script>
 @endsection

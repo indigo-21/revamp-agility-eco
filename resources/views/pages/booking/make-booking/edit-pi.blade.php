@@ -174,5 +174,5 @@
 @section('importedScripts')
     <!-- Select2 -->
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    <script src="{{ asset('assets/js/edit-pi.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/edit-pi.js') }}"></script>
 @endsection

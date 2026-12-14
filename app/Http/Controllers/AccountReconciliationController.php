@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\Job;
+use App\Support\JobListColumns;
+use App\Support\StableDataTable;
 use Illuminate\Http\Request;
 
 class AccountReconciliationController extends Controller
@@ -14,7 +16,6 @@ class AccountReconciliationController extends Controller
     public function index(Request $request)
     {
         $jobs = Job::whereNotNull('invoice_status_id');
-        $clients = Client::all();
 
         if ($request->filled('invoice_status_id')) {
 
@@ -29,12 +30,33 @@ class AccountReconciliationController extends Controller
             $jobs->where('client_id', (int) $request->client_name);
         }
 
-        $jobs = $jobs->get();
+        if ($request->ajax()) {
+            $table = new StableDataTable($jobs->with([
+                'jobStatus',
+                'client.user',
+                'jobMeasure',
+                'propertyInspector.user',
+                'property',
+                'invoiceStatus',
+            ]));
 
+            return JobListColumns::apply($table)
+                // Only these columns, and those with their own handler, may be searched or sorted.
+                ->whitelist(['job_number', 'cert_no', 'close_date'])
+                ->addColumn('job_status', fn ($job) => JobListColumns::statusBadge($job))
+                ->addColumn('client', fn ($job) => JobListColumns::fullName($job->client?->user))
+                ->addColumn('umr', fn ($job) => $job->jobMeasure?->umr)
+                ->addColumn('inspector', fn ($job) => JobListColumns::fullName($job->propertyInspector?->user))
+                ->addColumn('address', fn ($job) => $job->property?->address1.', '.$job->property?->postcode)
+                ->addColumn('invoice_status', fn ($job) => $job->invoiceStatus?->name ?? 'N/A')
+                ->rawColumns(['job_status'])
+                ->only(['id', 'job_number', 'job_status', 'client', 'cert_no', 'umr', 'inspector', 'address', 'close_date', 'invoice_status'])
+                ->toJson();
+        }
 
         return view('pages.account-reconciliation.index')
-            ->with('jobs', $jobs)
-            ->with('clients', $clients);
+            ->with('jobCount', $jobs->count())
+            ->with('clients', Client::with('user')->get());
     }
 
     /**

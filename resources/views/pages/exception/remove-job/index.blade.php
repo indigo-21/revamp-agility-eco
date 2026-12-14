@@ -77,7 +77,7 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <table id="installerConfigurationTable" class="table table-bordered table-striped">
+                            <table id="removeJobExceptionTable" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
                                         <th>Job Number</th>
@@ -85,19 +85,6 @@
                                         <th>Job Last Update</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @foreach ($jobs as $job)
-                                        <tr>
-                                            <td>{{ $job->job_number }}</td>
-                                            <td>
-                                                <span class="right badge badge-{{ $job->jobStatus->color_scheme }}">
-                                                    {{ $job->jobStatus->description }}
-                                                </span>
-                                            </td>
-                                            <td>{{ $job->last_update }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -112,5 +99,12 @@
     <!-- Select2 -->
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
     <script src="{{ asset('plugins/bs-custom-file-input/bs-custom-file-input.min.js') }}"></script>
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/server-table.js') }}"></script>
+    <script>
+        serverTable('#removeJobExceptionTable', [
+            { data: 'job_number' },
+            { data: 'job_status' },
+            { data: 'last_update' },
+        ]);
+    </script>
 @endsection

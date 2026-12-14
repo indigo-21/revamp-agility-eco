@@ -3,7 +3,8 @@ $('.select2bs4').select2({
     theme: 'bootstrap4'
 })
 
-$('.invoiceBtn').on('click', function () {
+// Delegated: rows are drawn after the page loads.
+$(document).on('click', '.invoiceBtn', function () {
     let jobId = $(this).data('id');
 
     Swal.fire({

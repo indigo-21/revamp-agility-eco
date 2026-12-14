@@ -67,5 +67,5 @@
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
     <!-- Summernote -->
     <script src="{{ asset('plugins/summernote/summernote-bs4.min.js') }}"></script>
-    <script src="{{ asset('assets/js/global/email-template.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/email-template.js') }}"></script>
 @endsection

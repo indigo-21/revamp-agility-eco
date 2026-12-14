@@ -87,6 +87,6 @@
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
     <script src="{{ asset('plugins/bs-custom-file-input/bs-custom-file-input.min.js') }}"></script>
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
-    <script src="{{ asset('assets/js/user-configuration.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/user-configuration.js') }}"></script>
 @endsection

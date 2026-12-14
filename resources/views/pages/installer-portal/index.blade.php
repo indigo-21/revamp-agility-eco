@@ -80,5 +80,5 @@
 @endsection
 @section('importedScripts')
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/remediation-review.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/remediation-review.js') }}"></script>
 @endsection

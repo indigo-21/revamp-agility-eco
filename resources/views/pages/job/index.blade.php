@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{{ asset('plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('plugins/daterangepicker/daterangepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/queue-progress.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/queue-progress.css') }}">
 @endsection
 
 @section('content')
@@ -439,5 +439,5 @@
     <script src="{{ asset('plugins/daterangepicker/daterangepicker.js') }}"></script>
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-    <script src="{{ asset('assets/js/job.js') }}"></script>    
+    <script src="{{ \App\Support\Asset::url('assets/js/job.js') }}"></script>    
 @endsection

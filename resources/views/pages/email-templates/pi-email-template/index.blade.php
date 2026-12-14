@@ -11,6 +11,6 @@
 @section('importedScripts')
     @include('includes.datatables-scripts')
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
-    <script src="{{ asset('assets/js/global/email.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/email.js') }}"></script>
 @endsection

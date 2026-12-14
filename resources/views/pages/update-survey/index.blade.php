@@ -80,5 +80,5 @@
 @section('importedScripts')
     {{ $dataTable->scripts(attributes: ['type' => 'module']) }}
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/update-survey.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/update-survey.js') }}"></script>
 @endsection

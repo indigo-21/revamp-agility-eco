@@ -3,8 +3,8 @@
 namespace App\DataTables;
 
 use App\DataTables\Concerns\ExportsAllRows;
-use App\Models\Booking;
 use App\Models\Job;
+use App\Support\BookedDates;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\EloquentDataTable;
@@ -47,9 +47,6 @@ class JobsDataTable extends DataTable
 
                 return trim(($firstname ?? '') . ' ' . ($lastname ?? '')) ?: 'N/A';
             })
-            ->addColumn('booked_date', function ($job) {
-                return $job->bookings ?? 'N/A';
-            })
             ->addColumn('postcode', function ($job) {
                 return $job->property?->postcode ?? 'N/A';
             })
@@ -66,17 +63,7 @@ class JobsDataTable extends DataTable
                 return $job->invoiceStatus?->name ?? 'N/A';
             })
             ->addColumn('booked_date', function ($job) {
-                if (empty($job->job_number) || strlen($job->job_number) < 3) {
-                    return 'N/A';
-                }
-
-                $jobGroup = substr($job->job_number, 0, strlen($job->job_number) - 3);
-
-                $booking = Booking::where('job_number', 'LIKE', "%{$jobGroup}%")
-                    ->where('booking_outcome', 'Booked')
-                    ->latest();
-
-                return $booking->exists() ? $booking->first()->booking_date : 'N/A';
+                return $job->latest_booked_date ?? 'N/A';
             })
 
             ->filterColumn('job_status_id', function ($query, $keyword) {
@@ -191,40 +178,6 @@ class JobsDataTable extends DataTable
                 );
             })
 
-            ->filterColumn('job_status_id', function ($query, $keyword) {
-                $query->whereHas('jobStatus', function ($q) use ($keyword) {
-                    $q->where('description', 'like', "%{$keyword}%");
-                });
-            })
-            ->filterColumn('propertyInspector', function ($query, $keyword) {
-                $query->whereHas('propertyInspector.user', function ($q) use ($keyword) {
-                    $q->whereRaw("concat(firstname, ' ', lastname) like ?", ["%{$keyword}%"])
-                        ->orWhere('firstname', 'like', "%{$keyword}%")
-                        ->orWhere('lastname', 'like', "%{$keyword}%");
-                });
-            })
-            ->filterColumn('installer', function ($query, $keyword) {
-                $query->whereHas('installer.user', function ($q) use ($keyword) {
-                    $q->whereRaw("concat(firstname, ' ', lastname) like ?", ["%{$keyword}%"])
-                        ->orWhere('firstname', 'like', "%{$keyword}%")
-                        ->orWhere('lastname', 'like', "%{$keyword}%");
-                });
-            })
-            ->filterColumn('postcode', function ($query, $keyword) {
-                $query->whereHas('property', function ($q) use ($keyword) {
-                    $q->where('postcode', 'like', "%{$keyword}%");
-                });
-            })
-            ->filterColumn('umr', function ($query, $keyword) {
-                $query->whereHas('jobMeasure', function ($q) use ($keyword) {
-                    $q->where('umr', 'like', "%{$keyword}%");
-                });
-            })
-            ->filterColumn('invoice_status_id', function ($query, $keyword) {
-                $query->whereHas('invoiceStatus', function ($q) use ($keyword) {
-                    $q->where('name', 'like', "%{$keyword}%");
-                });
-            })
             ->setRowId('id');
     }
 
@@ -239,6 +192,7 @@ class JobsDataTable extends DataTable
 
         $query = $model->newQuery()
             ->firmDataOnly()
+            ->afterQuery(fn ($jobs) => BookedDates::attach($jobs))
             ->with([
                 'jobMeasure',
                 'jobStatus',

@@ -27,7 +27,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-image: url('{{ asset('assets/images/login-bg.jpg') }}');
+            background-image: url('{{ \App\Support\Asset::url('assets/images/login-bg.jpg') }}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;

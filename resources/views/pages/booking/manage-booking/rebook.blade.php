@@ -84,5 +84,5 @@
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
     <script src="{{ asset('plugins/fullcalendar/main.js') }}"></script>
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-    <script src="{{ asset('assets/js/make-booking.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/make-booking.js') }}"></script>
 @endsection

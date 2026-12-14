@@ -191,20 +191,6 @@ class JobController extends Controller
 
             $writeRows = function ($jobs) use ($handle) {
                 foreach ($jobs as $job) {
-                    $jobGroup = substr($job->job_number, 0, max(strlen($job->job_number) - 3, 0));
-
-                    $bookingDate = 'N/A';
-                    if (! empty($jobGroup)) {
-                        $booking = Booking::where('job_number', 'LIKE', "%{$jobGroup}%")
-                            ->where('booking_outcome', 'Booked')
-                            ->latest()
-                            ->first();
-
-                        if ($booking) {
-                            $bookingDate = $booking->booking_date;
-                        }
-                    }
-
                     fputcsv($handle, [
                         $job->id,
                         $job->job_number,
@@ -212,7 +198,7 @@ class JobController extends Controller
                         $job->jobMeasure?->umr ?? 'N/A',
                         $job->jobStatus?->description ?? 'N/A',
                         trim(($job->propertyInspector?->user?->firstname ?? '') . ' ' . ($job->propertyInspector?->user?->lastname ?? '')),
-                        $bookingDate,
+                        $job->latest_booked_date ?? 'N/A',
                         $job->property?->postcode ?? 'N/A',
                         $job->installer?->user?->firstname ?? 'N/A',
                         $job->completedJobs->first()?->created_at ?? 'N/A',

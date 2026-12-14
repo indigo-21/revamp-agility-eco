@@ -189,9 +189,9 @@
 @endsection
 
 @section('importedScripts')
-    @include('includes.datatables-scripts')
+    @include('includes.datatables-scripts', ['withExportLibs' => true])
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
     <!-- Select2 -->
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    <script src="{{ asset('assets/js/client-configuration.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/client-configuration.js') }}"></script>
 @endsection
