@@ -34,7 +34,7 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <table id="installerConfigurationTable" class="table table-bordered table-striped">
+                            <table id="bookingExceptionTable" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
                                         <th>Job Number</th>
@@ -44,20 +44,6 @@
                                         <th>Elapsed Time</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @foreach ($jobs as $job)
-                                        <tr>
-                                            <td>{{ $job->job_number }}</td>
-                                            <td>
-                                                {{ $job->propertyInspector?->user->firstname }}
-                                                {{ $job->propertyInspector?->user->lastname }}
-                                            </td>
-                                            <td>{{ $job->first_visit_by }}</td>
-                                            <td>{{ $job->last_update }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($job->first_visit_by)->diffForHumans() }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -72,5 +58,14 @@
     <!-- Select2 -->
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
     <script src="{{ asset('plugins/bs-custom-file-input/bs-custom-file-input.min.js') }}"></script>
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
+    <script src="{{ asset('assets/js/global/server-table.js') }}"></script>
+    <script>
+        serverTable('#bookingExceptionTable', [
+            { data: 'job_number' },
+            { data: 'inspector' },
+            { data: 'first_visit_by' },
+            { data: 'last_update' },
+            { data: 'elapsed' },
+        ]);
+    </script>
 @endsection

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Job;
+use App\Support\JobListColumns;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Http\Request;
 
 class RemoveJobExceptionController extends Controller
@@ -11,13 +13,19 @@ class RemoveJobExceptionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $jobs = Job::whereIn('job_status_id', [28, 15, 27, 36])
-            ->get();
+        if (! $request->ajax()) {
+            return view('pages.exception.remove-job.index');
+        }
 
-        return view('pages.exception.remove-job.index')
-            ->with('jobs', $jobs);
+        $jobs = Job::with('jobStatus')->whereIn('job_status_id', [28, 15, 27, 36]);
+
+        return JobListColumns::apply(DataTables::eloquent($jobs))
+            ->addColumn('job_status', fn ($job) => JobListColumns::statusBadge($job))
+            ->rawColumns(['job_status'])
+            ->only(['job_number', 'job_status', 'last_update'])
+            ->toJson();
     }
 
     /**

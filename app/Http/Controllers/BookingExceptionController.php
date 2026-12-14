@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Job;
+use App\Support\JobListColumns;
+use Carbon\Carbon;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Http\Request;
 
 class BookingExceptionController extends Controller
@@ -11,15 +14,24 @@ class BookingExceptionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $jobs = Job::where('first_visit_by', '<=', now())
-            ->where('first_visit_by', '!=', null)
-            ->whereIn('job_status_id', [2, 7, 8, 9, 10, 11, 25])
-            ->get();
+        if (! $request->ajax()) {
+            return view('pages.exception.booking.index');
+        }
 
-        return view('pages.exception.booking.index')
-            ->with('jobs', $jobs);
+        $jobs = Job::with('propertyInspector.user')
+            ->where('first_visit_by', '<=', now())
+            ->where('first_visit_by', '!=', null)
+            ->whereIn('job_status_id', [2, 7, 8, 9, 10, 11, 25]);
+
+        return JobListColumns::apply(DataTables::eloquent($jobs))
+            ->addColumn('inspector', fn ($job) => JobListColumns::fullName($job->propertyInspector?->user))
+            ->addColumn('elapsed', fn ($job) => Carbon::parse($job->first_visit_by)->diffForHumans())
+            // Longest elapsed first is the oldest date first.
+            ->orderColumn('elapsed', fn ($query, $order) => $query->orderBy('first_visit_by', $order === 'asc' ? 'desc' : 'asc'))
+            ->only(['job_number', 'inspector', 'first_visit_by', 'last_update', 'elapsed'])
+            ->toJson();
     }
 
     /**
