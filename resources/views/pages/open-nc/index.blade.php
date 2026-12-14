@@ -236,7 +236,7 @@
     <script src="{{ asset('plugins/daterangepicker/daterangepicker.js') }}"></script>
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-    <script src="{{ asset('assets/js/job.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/job.js') }}"></script>
     <script>
         $(function () {
             $('#example1').DataTable({

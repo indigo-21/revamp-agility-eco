@@ -129,7 +129,7 @@
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
 
-    <script src="{{ asset('assets/js/global/server-table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/server-table.js') }}"></script>
     <script>
         const canInvoice = @json($userPermission >= 2);
 
@@ -153,5 +153,5 @@
             },
         ]);
     </script>
-    <script src="{{ asset('assets/js/account-reconciliation.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/account-reconciliation.js') }}"></script>
 @endsection

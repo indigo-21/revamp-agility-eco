@@ -32,5 +32,5 @@
 @section('importedScripts')
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
     <script src="{{ asset('plugins/fullcalendar/main.js') }}"></script>
-    <script src="{{ asset('assets/js/pi-calendar.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/pi-calendar.js') }}"></script>
 @endsection

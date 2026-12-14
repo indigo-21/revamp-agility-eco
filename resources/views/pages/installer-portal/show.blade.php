@@ -114,5 +114,5 @@
 @endsection
 @section('importedScripts')
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script>
 @endsection

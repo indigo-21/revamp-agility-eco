@@ -145,7 +145,7 @@
 @section('importedScripts')
     @include('includes.datatables-scripts')
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script>
 
     <!-- SweetAlert2 -->
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
@@ -154,5 +154,5 @@
 
     <!-- Tempusdominus Bootstrap 4 -->
     {{-- <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script> --}}
-    <script src="{{ asset('assets/js/user-profile-configuration.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/user-profile-configuration.js') }}"></script>
 @endsection

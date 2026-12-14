@@ -78,6 +78,6 @@
     @include('includes.datatables-scripts')
     <!-- SweetAlert2 -->
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
-    <script src="{{ asset('assets/js/restore-max-attempts.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/restore-max-attempts.js') }}"></script>
 @endsection

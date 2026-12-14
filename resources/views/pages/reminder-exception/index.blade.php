@@ -175,9 +175,9 @@
 @endsection
 @section('importedScripts')
     {{ $dataTable->scripts(attributes: ['type' => 'module']) }}
-    @include('includes.datatables-scripts')
+    @include('includes.datatables-scripts', ['withExportLibs' => true])
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    {{-- <script src="{{ asset('assets/js/global/table.js') }}"></script> --}}
+    {{-- <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script> --}}
     <script src="{{ asset('plugins/bs-custom-file-input/bs-custom-file-input.min.js') }}"></script>
-    <script src="{{ asset('assets/js/reminder-exception.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/reminder-exception.js') }}"></script>
 @endsection

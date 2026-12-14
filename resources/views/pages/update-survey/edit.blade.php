@@ -209,6 +209,6 @@
 @section('importedScripts')
     @include('includes.datatables-scripts')
     <script src="{{ asset('plugins/select2/js/select2.full.min.js') }}"></script>
-    <script src="{{ asset('assets/js/update-survey.js') }}"></script>
-    <script src="{{ asset('assets/js/show-modal-image.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/update-survey.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/show-modal-image.js') }}"></script>
 @endsection

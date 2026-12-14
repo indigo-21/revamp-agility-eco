@@ -384,5 +384,5 @@
 
 @section('importedScripts')
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/property-inspector-portal.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/property-inspector-portal.js') }}"></script>
 @endsection

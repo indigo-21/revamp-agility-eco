@@ -90,6 +90,6 @@
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-    <script src="{{ asset('assets/js/client-configuration-form.js') }}"></script>
-    <script src="{{ asset('assets/js/global/validation.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/client-configuration-form.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/global/validation.js') }}"></script>
 @endsection

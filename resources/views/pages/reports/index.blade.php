@@ -99,6 +99,6 @@
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
     <script src="{{ asset('plugins/toastr/toastr.min.js') }}"></script> --}}
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/global/table.js') }}"></script>
-    {{-- <script src="{{ asset('assets/js/scheme.js') }}"></script> --}}
+    <script src="{{ \App\Support\Asset::url('assets/js/global/table.js') }}"></script>
+    {{-- <script src="{{ \App\Support\Asset::url('assets/js/scheme.js') }}"></script> --}}
 @endsection

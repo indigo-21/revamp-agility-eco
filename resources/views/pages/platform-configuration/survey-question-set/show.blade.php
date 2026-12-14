@@ -126,5 +126,5 @@
 
 @section('importedScripts')
     @include('includes.datatables-scripts')
-    <script src="{{ asset('assets/js/survey-question-set.js') }}"></script>
+    <script src="{{ \App\Support\Asset::url('assets/js/survey-question-set.js') }}"></script>
 @endsection
