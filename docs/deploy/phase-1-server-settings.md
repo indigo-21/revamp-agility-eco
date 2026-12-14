@@ -25,14 +25,13 @@ Create `/etc/httpd/conf.d/performance.conf`:
     AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
 </IfModule>
 
+# Only our code's files. Uploaded photos (/storage) can be replaced under the
+# same name, so browsers must not keep them.
 <IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/css               "access plus 30 days"
-    ExpiresByType application/javascript "access plus 30 days"
-    ExpiresByType text/javascript        "access plus 30 days"
-    ExpiresByType image/jpeg             "access plus 30 days"
-    ExpiresByType image/png              "access plus 30 days"
-    ExpiresByType font/woff2             "access plus 30 days"
+    <LocationMatch "^/(assets|build|plugins|dist)/">
+        ExpiresActive On
+        ExpiresDefault "access plus 30 days"
+    </LocationMatch>
 </IfModule>
 ```
 
@@ -54,11 +53,27 @@ Undo: delete the file and reload. Our own scripts carry `?v=`, so caching never 
 
 ## 3. HTTP/2
 
+If HTTPS ends at an AWS load balancer, it already does HTTP/2 and nothing is needed here. Otherwise:
+
 ```bash
 httpd -V | grep MPM
 ```
 
-Only if it says `event` (or `worker`), add `Protocols h2 http/1.1` to the HTTPS virtual host, then configtest and reload. With `prefork` (PHP running inside Apache), skip this; changing that is a bigger job. If HTTPS ends at an AWS load balancer, it already does HTTP/2 and nothing is needed here.
+Only continue if it says `event` (or `worker`). With `prefork` (PHP running inside Apache), skip this; changing that is a bigger job.
+
+```bash
+sudo dnf install mod_http2
+```
+
+Add `Protocols h2 http/1.1` to the HTTPS virtual host, then `apachectl configtest` and reload.
+
+Check (should print `2`):
+
+```bash
+curl -s -o /dev/null -w '%{http_version}\n' https://agilityeco.net/login
+```
+
+Undo: remove the `Protocols` line and reload.
 
 ## 4. PHP OPcache
 
@@ -94,7 +109,7 @@ sudo dnf install redis6 php8.3-pecl-redis6
 sudo systemctl enable --now redis6
 ```
 
-Keep Redis on 127.0.0.1 (the default). AWS ElastiCache also works; put its address in `REDIS_HOST`. In `.env`:
+Keep Redis on 127.0.0.1 (the default). AWS ElastiCache also works; put its address in `REDIS_HOST`, set `REDIS_PASSWORD` if it has one, and write the address as `tls://address` if encryption is turned on. In `.env`:
 
 ```ini
 CACHE_STORE=redis
@@ -117,6 +132,6 @@ It should print `ok`. Then log in on a phone with a code.
 
 Notes:
 - Switching drops current login codes and counters; anyone mid-login asks for a new code.
-- If Redis stops, app login, sync and job allocation fail until it is back.
+- If Redis stops, logging in (web and app), app sync, every rate-limited request and job allocation fail until it is back.
 - Leave `QUEUE_CONNECTION=database`. Moving the queue would strand jobs already waiting.
 - Undo: `CACHE_STORE=database`, then `php artisan config:cache`.
