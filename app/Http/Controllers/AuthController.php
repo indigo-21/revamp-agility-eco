@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -52,21 +54,26 @@ class AuthController extends Controller
         ]);
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request, OtpService $otpService)
     {
-        $user = User::find($request->id);
+        // Public on purpose: a phone holding a dead token must still be able to
+        // log out. Only the bearer token decides whose session ends.
+        $bearer = $request->bearerToken();
+        $user = $bearer ? PersonalAccessToken::findToken($bearer)?->tokenable : null;
 
-        $user->tokens()->delete();
+        if ($user instanceof User) {
+            $user->tokens()->delete();
 
-        $user->otp_verified_at = null;
-        $user->otp = null;
+            $user->otp_verified_at = null;
+            $user->otp = null;
+            $user->save();
 
-        $user->save();
+            $otpService->forget($user->id);
+        }
 
         return response()->json([
             'status' => true,
             'message' => 'Logout successful',
         ]);
-
     }
 }
