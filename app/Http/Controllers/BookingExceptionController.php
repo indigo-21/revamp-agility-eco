@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Job;
 use App\Support\JobListColumns;
 use Carbon\Carbon;
-use Yajra\DataTables\Facades\DataTables;
+use App\Support\StableDataTable;
 use Illuminate\Http\Request;
 
 class BookingExceptionController extends Controller
@@ -25,7 +25,9 @@ class BookingExceptionController extends Controller
             ->where('first_visit_by', '!=', null)
             ->whereIn('job_status_id', [2, 7, 8, 9, 10, 11, 25]);
 
-        return JobListColumns::apply(DataTables::eloquent($jobs))
+        return JobListColumns::apply(new StableDataTable($jobs))
+            // Only these columns, and those with their own handler, may be searched or sorted.
+            ->whitelist(['job_number', 'first_visit_by', 'last_update'])
             ->addColumn('inspector', fn ($job) => JobListColumns::fullName($job->propertyInspector?->user))
             ->addColumn('elapsed', fn ($job) => Carbon::parse($job->first_visit_by)->diffForHumans())
             // Longest elapsed first is the oldest date first.

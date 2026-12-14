@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Job;
 use App\Support\JobListColumns;
-use Yajra\DataTables\Facades\DataTables;
+use App\Support\StableDataTable;
 use Illuminate\Http\Request;
 
 class RemoveJobExceptionController extends Controller
@@ -21,7 +21,9 @@ class RemoveJobExceptionController extends Controller
 
         $jobs = Job::with('jobStatus')->whereIn('job_status_id', [28, 15, 27, 36]);
 
-        return JobListColumns::apply(DataTables::eloquent($jobs))
+        return JobListColumns::apply(new StableDataTable($jobs))
+            // Only these columns, and those with their own handler, may be searched or sorted.
+            ->whitelist(['job_number', 'last_update'])
             ->addColumn('job_status', fn ($job) => JobListColumns::statusBadge($job))
             ->rawColumns(['job_status'])
             ->only(['job_number', 'job_status', 'last_update'])

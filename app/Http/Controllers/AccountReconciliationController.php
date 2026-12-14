@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Job;
 use App\Support\JobListColumns;
-use Yajra\DataTables\Facades\DataTables;
+use App\Support\StableDataTable;
 use Illuminate\Http\Request;
 
 class AccountReconciliationController extends Controller
@@ -31,7 +31,7 @@ class AccountReconciliationController extends Controller
         }
 
         if ($request->ajax()) {
-            $table = DataTables::eloquent($jobs->with([
+            $table = new StableDataTable($jobs->with([
                 'jobStatus',
                 'client.user',
                 'jobMeasure',
@@ -41,6 +41,8 @@ class AccountReconciliationController extends Controller
             ]));
 
             return JobListColumns::apply($table)
+                // Only these columns, and those with their own handler, may be searched or sorted.
+                ->whitelist(['job_number', 'cert_no', 'close_date'])
                 ->addColumn('job_status', fn ($job) => JobListColumns::statusBadge($job))
                 ->addColumn('client', fn ($job) => JobListColumns::fullName($job->client?->user))
                 ->addColumn('umr', fn ($job) => $job->jobMeasure?->umr)

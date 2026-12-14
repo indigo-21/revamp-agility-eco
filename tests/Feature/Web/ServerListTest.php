@@ -177,4 +177,42 @@ class ServerListTest extends TestCase
         $this->assertSame(['AES0001-01'], $this->numbers($response));
         $this->assertStringContainsString('Status 28', $response->json('data.0.job_status'));
     }
+
+    public function test_the_browser_cannot_search_or_sort_by_other_tables_columns(): void
+    {
+        $this->accountJob(1, ['property_inspector_id' => $this->inspectorId('Zara')]);
+        $this->accountJob(2, ['property_inspector_id' => $this->inspectorId('Adam')]);
+        $this->makeJob(28, 'NC', ['job_number' => 'AES0003-01', 'property_inspector_id' => $this->inspectorId('Yara'), 'first_visit_by' => now()->subDay()]);
+
+        $pages = [
+            'account-reconciliation' => [self::ACCOUNT, 'client.user.password'],
+            'booking-exception' => [self::BOOKING, 'propertyInspector.user.email'],
+            'remove-job-exception' => [self::REMOVE, 'client.user.password'],
+        ];
+
+        foreach ($pages as $page => [$columns, $secret]) {
+            $term = str_ends_with($secret, 'password') ? '$2y$' : '@example.test';
+            $response = $this->table($page, [...$columns, $secret], $this->search($term));
+
+            $this->assertSame([], $this->numbers($response), "{$page} searched {$secret}");
+        }
+
+        // A sort on a column that is not allowed is ignored, leaving job id order.
+        $response = $this->table('account-reconciliation', [...self::ACCOUNT, 'client.user.password'], [
+            'order' => [['column' => count(self::ACCOUNT), 'dir' => 'desc']],
+        ]);
+        $this->assertSame(['AES0001-01', 'AES0002-01'], $this->numbers($response));
+    }
+
+    public function test_rows_with_equal_sort_values_keep_one_order_across_pages(): void
+    {
+        $this->accountJob(1);
+
+        DB::enableQueryLog();
+        $this->table('account-reconciliation', self::ACCOUNT, ['order' => [['column' => 8, 'dir' => 'asc']]])->assertOk();
+        DB::disableQueryLog();
+
+        $sql = collect(DB::getQueryLog())->pluck('query')->first(fn ($q) => str_contains($q, 'from `jobs`') && str_contains($q, 'order by'));
+        $this->assertStringContainsString('`jobs`.`id` asc limit', $sql);
+    }
 }
