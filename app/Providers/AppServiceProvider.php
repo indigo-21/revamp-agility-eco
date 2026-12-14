@@ -108,6 +108,8 @@ class AppServiceProvider extends ServiceProvider
             return [
                 Limit::perMinute(5)->by("e:{$email}|{$request->ip()}"),
                 Limit::perMinute(30)->by("ip:{$request->ip()}"),
+                // Proxies are trusted blindly, so the IP can be forged. This one cannot.
+                Limit::perMinute(10)->by("a:{$email}"),
             ];
         });
 

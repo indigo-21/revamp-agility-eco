@@ -258,4 +258,4 @@ Wrong-code message stays `Invalid OTP, please try again.`; `VerifyOtpRequest` ru
 3. `APP_URL` or `SANCTUM_STATEFUL_DOMAINS` matches the web domain.
 4. `SELECT COUNT(*) FROM queued_sms WHERE is_sent = 0;`
 5. `config:clear` then `config:cache` if production caches config.
-6. Run `php artisan migrate` before restarting workers.
+6. Stop the scheduler cron and the workers, run `php artisan migrate`, then start both again. An old-code run still in flight could otherwise send rows the new code also hands off.

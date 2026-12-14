@@ -38,7 +38,7 @@ Repo: `revamp-agility-eco`, branch from `dev`. No change to `SurveyorsApp`.
 
 | Route | Access | Limit | Behaviour |
 |---|---|---|---|
-| `POST login-api` | public | 5/min per email+IP, 30/min per IP | unchanged |
+| `POST login-api` | public | 5/min per email+IP, 30/min per IP, 10/min per email | unchanged |
 | `POST send-sms` | `auth:sanctum` | 3/min and 10/hour per user | user comes from token, body `id` ignored; reply has no code; provider errors are logged, not returned |
 | `POST verify-otp` | `auth:sanctum` | 10/min per user | user from token; reply keeps the same keys (`otp` echoes the code just entered) |
 | `POST logout-api` | public, reads bearer token | 30/min per IP | valid token: delete that user's tokens and clear verification, as today. Missing or stale token: return success and change nothing |

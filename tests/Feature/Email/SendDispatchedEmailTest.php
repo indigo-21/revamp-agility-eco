@@ -78,13 +78,43 @@ class SendDispatchedEmailTest extends TestCase
             $this->run_($dispatch);
             $this->fail('The exception should reach the queue so it retries.');
         } catch (\RuntimeException $e) {
-            $this->assertSame('postmark down', $e->getMessage());
+            // The worker logs this message, so it must not carry the provider's text.
+            $this->assertStringNotContainsString('postmark down', $e->getMessage());
+            $this->assertNull($e->getPrevious());
         }
 
         $dispatch->refresh();
         $this->assertSame('pending', $dispatch->status);
         $this->assertSame(1, $dispatch->attempts);
         $this->assertTrue($dispatch->available_at->equalTo(now()->addSeconds(60)));
+        $this->assertSame('postmark down', $dispatch->last_error);
+    }
+
+    public function test_error_before_sending_counts_as_an_attempt(): void
+    {
+        $dispatch = $this->dispatchFor(EmailKind::ResultFailed, $this->makeJob(16));
+        $this->mock(RemediationEmailComposer::class)->shouldReceive('compose')->andThrow(new \TypeError('bad data'));
+
+        try {
+            $this->run_($dispatch);
+            $this->fail('The error should reach the queue so it retries.');
+        } catch (\RuntimeException $e) {
+        }
+
+        $dispatch->refresh();
+        $this->assertSame('pending', $dispatch->status);
+        $this->assertSame(1, $dispatch->attempts);
+        $this->assertSame('bad data', $dispatch->last_error);
+    }
+
+    public function test_final_failure_keeps_the_real_error(): void
+    {
+        $dispatch = $this->dispatchFor(EmailKind::ResultFailed, $this->makeJob(16), ['last_error' => 'postmark down']);
+
+        (new SendDispatchedEmail($dispatch->id))->failed(new \App\Exceptions\EmailSendFailed('Email dispatch 1 failed'));
+
+        $this->assertSame('failed', $dispatch->refresh()->status);
+        $this->assertSame('postmark down', $dispatch->last_error);
     }
 
     public function test_failed_marks_row(): void

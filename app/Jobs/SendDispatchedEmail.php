@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\EmailSendFailed;
 use App\Exceptions\MissingEmailData;
 use App\Models\EmailDispatch;
 use App\Models\Job;
@@ -44,6 +45,21 @@ class SendDispatchedEmail implements ShouldQueue
         }
 
         $dispatch = EmailDispatch::findOrFail($this->dispatchId);
+
+        // Anything that goes wrong after the claim must release the row,
+        // otherwise it stays claimed and never counts towards failing.
+        try {
+            $this->deliver($dispatch, $composer, $mail);
+        } catch (\Throwable $e) {
+            $this->release($dispatch, $e);
+
+            // No previous exception: the worker would log its message.
+            throw new EmailSendFailed("Email dispatch {$dispatch->id} failed: ".$e::class);
+        }
+    }
+
+    private function deliver(EmailDispatch $dispatch, RemediationEmailComposer $composer, MailService $mail): void
+    {
         $job = Job::find($dispatch->job_id);
 
         if ($job === null) {
@@ -66,23 +82,22 @@ class SendDispatchedEmail implements ShouldQueue
             return;
         }
 
-        try {
-            $mail->sendEmail($email->subject, $email->template, $email->to, $email->data, true);
-        } catch (\Throwable $e) {
-            $attempts = $dispatch->attempts + 1;
-            $backoff = $this->backoff();
-
-            $dispatch->update([
-                'status' => 'pending',
-                'attempts' => $attempts,
-                'available_at' => now()->addSeconds($backoff[min($attempts, count($backoff)) - 1]),
-                'last_error' => Str::limit($e->getMessage(), 500),
-            ]);
-
-            throw $e;
-        }
+        $mail->sendEmail($email->subject, $email->template, $email->to, $email->data, true);
 
         $dispatch->update(['status' => 'sent', 'sent_at' => now(), 'last_error' => null]);
+    }
+
+    private function release(EmailDispatch $dispatch, \Throwable $e): void
+    {
+        $attempts = $dispatch->attempts + 1;
+        $backoff = $this->backoff();
+
+        $dispatch->update([
+            'status' => 'pending',
+            'attempts' => $attempts,
+            'available_at' => now()->addSeconds($backoff[min($attempts, count($backoff)) - 1]),
+            'last_error' => Str::limit($e->getMessage(), 500),
+        ]);
     }
 
     public function failed(\Throwable $e): void
@@ -90,7 +105,10 @@ class SendDispatchedEmail implements ShouldQueue
         $dispatch = EmailDispatch::find($this->dispatchId);
 
         if ($dispatch !== null && $dispatch->status !== 'sent') {
-            $this->markFailed($dispatch, $e->getMessage());
+            // The stored error is more useful than the sanitised wrapper.
+            $error = $e instanceof EmailSendFailed && filled($dispatch->last_error) ? $dispatch->last_error : $e->getMessage();
+
+            $this->markFailed($dispatch, $error);
         }
     }
 

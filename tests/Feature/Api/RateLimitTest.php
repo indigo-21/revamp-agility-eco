@@ -24,6 +24,18 @@ class RateLimitTest extends TestCase
         $this->postJson('/api/login-api', $body)->assertTooManyRequests();
     }
 
+    public function test_rotating_ip_addresses_cannot_keep_guessing_one_email(): void
+    {
+        $this->makeInspector(['email' => 'pi@example.test']);
+        $body = ['email' => 'pi@example.test', 'password' => 'wrong'];
+
+        foreach (range(1, 10) as $try) {
+            $this->postJson('/api/login-api', $body, ['X-Forwarded-For' => "10.0.0.{$try}"])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/login-api', $body, ['X-Forwarded-For' => '10.0.0.99'])->assertTooManyRequests();
+    }
+
     public function test_fourth_sms_in_a_minute_is_limited(): void
     {
         $this->mock(VonageSmsService::class)->shouldReceive('sendSms');
