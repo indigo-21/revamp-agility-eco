@@ -3,9 +3,13 @@
 namespace App\Providers;
 
 use App\Models\Navigation;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureRateLimiting();
 
         // Force HTTPS in production or when FORCE_HTTPS is true
         if (config('app.env') === 'production' || 
@@ -91,5 +96,28 @@ class AppServiceProvider extends ServiceProvider
             $view->with('navigations', $data['navigations'])
                 ->with('userPermission', $data['userPermission']);
         });
+    }
+
+    private function configureRateLimiting(): void
+    {
+        // Two limits in one limiter need different keys or they share a counter.
+        RateLimiter::for('api-login', function (Request $request) {
+            $email = $request->input('email');
+            $email = is_string($email) ? Str::lower($email) : '';
+
+            return [
+                Limit::perMinute(5)->by("e:{$email}|{$request->ip()}"),
+                Limit::perMinute(30)->by("ip:{$request->ip()}"),
+            ];
+        });
+
+        RateLimiter::for('otp-send', fn (Request $request) => [
+            Limit::perMinute(3)->by("m:{$request->user()->id}"),
+            Limit::perHour(10)->by("h:{$request->user()->id}"),
+        ]);
+
+        RateLimiter::for('otp-verify', fn (Request $request) => Limit::perMinute(10)->by($request->user()->id));
+        RateLimiter::for('api-logout', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('queue-status', fn (Request $request) => Limit::perMinute(120)->by($request->user()->id));
     }
 }
