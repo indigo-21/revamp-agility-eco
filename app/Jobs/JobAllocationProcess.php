@@ -22,9 +22,19 @@ class JobAllocationProcess implements ShouldQueue
     /**
      * The maximum number of seconds the job can run before timing out.
      *
+     * Must stay below the queue's retry_after, or a slow run is handed out again.
+     *
      * @var int
      */
-    public $timeout = 300;
+    public $timeout = 60;
+
+    /**
+     * @return array<int, int>
+     */
+    public function backoff(): array
+    {
+        return [10, 30, 60];
+    }
 
     /**
      * The request data containing job information

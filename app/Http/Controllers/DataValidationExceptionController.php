@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AllocationBusy;
 use App\Http\Controllers\Controller;
 use App\Models\Exception as DataException;
 use App\Models\Installer;
@@ -50,114 +51,119 @@ class DataValidationExceptionController extends Controller
 
         $missingJobs = [];
 
-        foreach ($jobNumbers as $jobNumber) {
-            $job = Job::where('job_number', $jobNumber)->first();
+        try {
+            foreach ($jobNumbers as $jobNumber) {
+                $job = Job::where('job_number', $jobNumber)->first();
 
-            if (!$job) {
-                $missingJobs[] = $jobNumber;
-                continue;
-            }
+                if (!$job) {
+                    $missingJobs[] = $jobNumber;
+                    continue;
+                }
 
-            $job->postcode = $job->property?->postcode;
-            $job->customer_primary_tel = $job->customer?->customer_primary_tel;
-            $exceptions = DataException::where('cert_no', $job->cert_no)
-                ->where('job_status_id', $job->job_status_id)
-                ->when($job->jobMeasure, function ($query) use ($job) {
-                    $query->where('umr', $job->jobMeasure->umr);
-                })
-                ->get();
+                $job->postcode = $job->property?->postcode;
+                $job->customer_primary_tel = $job->customer?->customer_primary_tel;
+                $exceptions = DataException::where('cert_no', $job->cert_no)
+                    ->where('job_status_id', $job->job_status_id)
+                    ->when($job->jobMeasure, function ($query) use ($job) {
+                        $query->where('umr', $job->jobMeasure->umr);
+                    })
+                    ->get();
 
 
-            foreach ($exceptions as $key => $dataException) {
+                foreach ($exceptions as $key => $dataException) {
 
-                if ($job->job_status_id == $dataException->job_status_id) {
-                    switch ($dataException->job_status_id) {
-                        case 8:
-                            $measure_cat = ["measure_cat" => $dataException->value];
-                            $getMeasure = (new JobService)->getMeasure($measure_cat);
+                    if ($job->job_status_id == $dataException->job_status_id) {
+                        switch ($dataException->job_status_id) {
+                            case 8:
+                                $measure_cat = ["measure_cat" => $dataException->value];
+                                $getMeasure = (new JobService)->getMeasure($measure_cat);
 
-                            if ($getMeasure) {
+                                if ($getMeasure) {
 
-                                $measure_data = JobMeasure::where('umr', $dataException->umr)
-                                    ->first();
+                                    $measure_data = JobMeasure::where('umr', $dataException->umr)
+                                        ->first();
 
-                                if (!$measure_data) {
-                                    break;
+                                    if (!$measure_data) {
+                                        break;
+                                    }
+
+                                    $measure_data->measure_id = $getMeasure->id;
+
+                                    $measure_data->save();
+
+                                    $measure = [
+                                        "measure_cat" => $getMeasure->measure_cat,
+                                        'umr' => $measure_data->umr,
+                                        'info' => $measure_data->info,
+                                    ];
+
+                                    (new JobService)->update($job, $measure);
+                                    DataException::where('id', $dataException->id)->delete();
                                 }
 
-                                $measure_data->measure_id = $getMeasure->id;
+                                break;
 
-                                $measure_data->save();
+                            case 7:
 
-                                $measure = [
-                                    "measure_cat" => $getMeasure->measure_cat,
-                                    'umr' => $measure_data->umr,
-                                    'info' => $measure_data->info,
-                                ];
+                                $installer = Installer::with('user')
+                                    ->whereHas('user', function ($query) use ($dataException) {
+                                        $query->where('firstname', $dataException->value);
+                                    })->first();
 
-                                (new JobService)->update($job, $measure);
-                                DataException::where('id', $dataException->id)->delete();
-                            }
+                                if ($installer) {
+                                    if (!$job->jobMeasure?->measure) {
+                                        break;
+                                    }
 
-                            break;
+                                    $measure = [
+                                        "measure_cat" => $job->jobMeasure->measure->measure_cat,
+                                        'umr' => $job->jobMeasure->umr,
+                                        'info' => $job->jobMeasure->info,
+                                    ];
 
-                        case 7:
+                                    $job->installer_id = $installer?->id;
 
-                            $installer = Installer::with('user')
-                                ->whereHas('user', function ($query) use ($dataException) {
-                                    $query->where('firstname', $dataException->value);
-                                })->first();
-
-                            if ($installer) {
-                                if (!$job->jobMeasure?->measure) {
-                                    break;
+                                    (new JobService)->update($job, $measure);
+                                    DataException::where('id', $dataException->id)->delete();
                                 }
 
-                                $measure = [
-                                    "measure_cat" => $job->jobMeasure->measure->measure_cat,
-                                    'umr' => $job->jobMeasure->umr,
-                                    'info' => $job->jobMeasure->info,
-                                ];
+                                break;
+                            case 9:
+                                $scheme_data = Scheme::where('short_name', $dataException->value)->first();
 
-                                $job->installer_id = $installer?->id;
+                                if ($scheme_data) {
+                                    if (!$job->jobMeasure?->measure) {
+                                        break;
+                                    }
 
-                                (new JobService)->update($job, $measure);
-                                DataException::where('id', $dataException->id)->delete();
-                            }
+                                    $measure = [
+                                        "measure_cat" => $job->jobMeasure->measure->measure_cat,
+                                        'umr' => $job->jobMeasure->umr,
+                                        'info' => $job->jobMeasure->info,
+                                    ];
 
-                            break;
-                        case 9:
-                            $scheme_data = Scheme::where('short_name', $dataException->value)->first();
 
-                            if ($scheme_data) {
-                                if (!$job->jobMeasure?->measure) {
-                                    break;
+                                    $job->scheme_id = $scheme_data?->id;
+
+                                    $result = (new JobService)->update($job, $measure);
+                                    // $test[] = $result;
+                                    DataException::where('id', $dataException->id)->delete();
                                 }
 
-                                $measure = [
-                                    "measure_cat" => $job->jobMeasure->measure->measure_cat,
-                                    'umr' => $job->jobMeasure->umr,
-                                    'info' => $job->jobMeasure->info,
-                                ];
 
+                                break;
 
-                                $job->scheme_id = $scheme_data?->id;
-
-                                $result = (new JobService)->update($job, $measure);
-                                // $test[] = $result;
-                                DataException::where('id', $dataException->id)->delete();
-                            }
-
-
-                            break;
-
-                        default:
-                            # code...
-                            break;
+                            default:
+                                # code...
+                                break;
+                        }
                     }
                 }
             }
+        } catch (AllocationBusy $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 423);
         }
+
         // return response()->json($test);
 
         $message = 'Data validation exceptions processed successfully.';

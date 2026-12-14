@@ -16,6 +16,7 @@ use App\Models\OutwardPostcode;
 use App\Models\QueueJob;
 use App\Models\Scheme;
 use App\Models\UpdateSurvey;
+use App\Exceptions\AllocationBusy;
 use App\Services\JobDispatcherService;
 use App\Services\JobService;
 use Illuminate\Http\Request;
@@ -78,7 +79,11 @@ class JobController extends Controller
      */
     public function store(Request $request)
     {
-        $job = (new JobService())->store($request);
+        try {
+            $job = app(JobService::class)->store($request);
+        } catch (AllocationBusy $e) {
+            return response()->json(['message' => $e->getMessage()], 423);
+        }
 
         return response()->json($job);
         // return response()->json($request);
@@ -330,8 +335,15 @@ class JobController extends Controller
             }
 
             if ($jobDataCount <= 20) {
-                foreach ($processedData as $row) {
-                    (new JobService())->store($row);
+                $imported = 0;
+
+                try {
+                    foreach ($processedData as $row) {
+                        app(JobService::class)->store($row);
+                        $imported++;
+                    }
+                } catch (AllocationBusy $e) {
+                    return redirect()->back()->with('error', "Imported {$imported} of {$jobDataCount} jobs. {$e->getMessage()}");
                 }
 
                 Log::info("JobController: File upload completed synchronously", [
