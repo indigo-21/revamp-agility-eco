@@ -113,4 +113,7 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Blind-copied on remediation emails.
+    'employer_address' => env('EMPLOYER_EMAIL'),
+
 ];

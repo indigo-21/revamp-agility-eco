@@ -8,7 +8,7 @@ class MailService
 {
     public function sendEmail($subject, $template, $email, $data, $bcc = false, $file = null)
     {
-        $employerEmail = env('EMPLOYER_EMAIL');
+        $employerEmail = config('mail.employer_address');
         $convertedBody = str_replace(array_keys($data), array_values($data), $template);
 
         Mail::send([], [], function ($message) use ($convertedBody, $email, $subject, $employerEmail, $bcc, $file) {
@@ -18,7 +18,7 @@ class MailService
                 ->html($convertedBody, 'text/html');
 
             // Add BCC if needed
-            if ($bcc) {
+            if ($bcc && filled($employerEmail)) {
                 $message->bcc($employerEmail);
                 // $message->bcc([$employerEmail, 'james.zarsuelo@indigo21.com', 'christine.carillo@indigo21.com']);
             }
