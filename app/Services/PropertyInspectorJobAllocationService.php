@@ -9,59 +9,41 @@ use App\Models\Job;
 use App\Models\PropertyInspector;
 use App\Models\SicknessHoliday;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class PropertyInspectorJobAllocationService
 {
+    private const UNBOOKED_STATUS = 25;
+
     public $property_inspector;
 
     private static ?int $lastAllocatedPropertyInspectorId = null;
     private static ?string $lastAllocatedCertNo = null;
 
-    public function __construct()
+    /**
+     * @return Collection|null a collection holding the chosen inspector, or null when nobody qualifies
+     */
+    public function PIAllocationProcess($request, $measure, $notFirmAvailable = false): ?Collection
     {
-        $property_inspectors = PropertyInspector::where('is_active', 1)
-            // ->where('id_expiry', '>=', now())
-            ->get();
-
-        $this->property_inspector = $property_inspectors;
-    }
-
-    public function PIAllocationProcess($request, $measure, $notFirmAvailable = false)
-    {
-        // check if the job has already allocated to a property inspector
-        // if yes, then return the property inspector
-        $job_pi_allocated = Job::with('jobMeasure')
+        // The same property keeps its inspector.
+        $allocated = Job::with('propertyInspector')
             ->where('cert_no', $request->cert_no)
-            ->get();
+            ->first()
+            ?->propertyInspector;
 
-        if ($job_pi_allocated->count() > 0) {
-            if ($job_pi_allocated->first()->propertyInspector) {
-                $this->property_inspector = $job_pi_allocated->first()->propertyInspector;
-                self::allocateJob($this->property_inspector);
+        if ($allocated) {
+            $this->remember($allocated->id, $request);
 
-                self::$lastAllocatedPropertyInspectorId = $this->property_inspector->first()?->id;
-                self::$lastAllocatedCertNo = (string) $request->cert_no;
-
-                return $this->property_inspector;
-            }
+            return $this->property_inspector = collect([$allocated]);
         }
-
-        // if no, then proceed with the allocation process
 
         $postcode = self::getPostcode($request->postcode);
 
-        if ($this->property_inspector->count() == 0) {
-            // return job status 22 - job data no property inspector
-            return null;
-        }
+        $this->property_inspector = $this->candidates();
 
         // Postcode is the priority: only inspectors in the postcode pool proceed.
+        // Each filter can empty the pool, which means nobody qualifies.
         self::postcodeLogic($postcode);
-        if ($this->property_inspector->count() == 0) {
-            return null;
-        }
-
-        // Apply job type then measures immediately after postcode to remove PIs who cannot perform the measure
         self::jobTypeLogic($request);
         self::jobMeasureLogic($measure);
         // Client/installer constraints are temporarily disabled.
@@ -71,6 +53,10 @@ class PropertyInspectorJobAllocationService
         self::employeePreferenceLogic($request);
         self::jobTypeRatingLogic($request);
         self::lowestNumberOfAllocatedLogic($request);
+
+        if ($this->property_inspector->isEmpty()) {
+            return null;
+        }
 
         if ($this->property_inspector->count() > 1) {
             // get random property inspector from the pool.
@@ -92,17 +78,35 @@ class PropertyInspectorJobAllocationService
                 }
             }
 
-            $random_property_inspector = $candidate_pool->random();
-            self::allocateJob($random_property_inspector);
+            self::allocateJob($candidate_pool->random());
         }
 
-        if ($this->property_inspector && $this->property_inspector->count() > 0) {
-            self::$lastAllocatedPropertyInspectorId = $this->property_inspector->first()?->id;
-            self::$lastAllocatedCertNo = (string) $request->cert_no;
-        }
+        $this->remember($this->property_inspector->first()->id, $request);
 
-        return $this->property_inspector ?? null;
-        // return null;
+        return $this->property_inspector;
+    }
+
+    private function candidates(): Collection
+    {
+        // Everything the filters read is loaded here: this runs inside the
+        // allocation lock, so queries must not grow with job history.
+        return PropertyInspector::where('is_active', 1)
+            // ->where('id_expiry', '>=', now())
+            ->with([
+                'propertyInspectorPostcodes.outwardPostcode',
+                'propertyInspectorJobTypes',
+                'propertyInspectorMeasures',
+                'user',
+            ])
+            ->withCount(['job', 'job as unbooked_count' => fn($query) => $query->where('job_status_id', self::UNBOOKED_STATUS)])
+            ->get()
+            ->toBase();
+    }
+
+    private function remember(int $inspectorId, $request): void
+    {
+        self::$lastAllocatedPropertyInspectorId = $inspectorId;
+        self::$lastAllocatedCertNo = (string) $request->cert_no;
     }
 
     public function getPostcode($request)
@@ -123,26 +127,14 @@ class PropertyInspectorJobAllocationService
 
     public function postcodeLogic($postcode)
     {
-        $property_inspector_pool = $this->property_inspector->filter(function ($property_inspector) use ($postcode) {
+        $this->property_inspector = $this->property_inspector->filter(function ($property_inspector) use ($postcode) {
             foreach ($property_inspector->propertyInspectorPostcodes as $inspector_postcode) {
-                $property_inspector_postcode = $inspector_postcode->outwardPostcode->name;
-                if ($property_inspector_postcode == $postcode) {
+                if ($inspector_postcode->outwardPostcode->name == $postcode) {
                     return true;
                 }
             }
             return false;
         });
-
-        if ($property_inspector_pool->count() == 0) {
-            $this->property_inspector = collect();
-            return;
-        }
-
-        if ($property_inspector_pool->count() == 1) {
-            self::allocateJob($property_inspector_pool->first());
-        } else if ($property_inspector_pool->count() > 0) {
-            $this->property_inspector = $property_inspector_pool; // Already a collection
-        }
     }
 
     public function jobTypeLogic($request)
@@ -156,11 +148,7 @@ class PropertyInspectorJobAllocationService
             return false;
         });
 
-        if ($property_inspector_pool->count() == 1) {
-            self::allocateJob($property_inspector_pool->first());
-        } else if ($property_inspector_pool->count() > 0) {
-            $this->property_inspector = $property_inspector_pool; // Already a collection
-        }
+        $this->property_inspector = $property_inspector_pool;
     }
 
     public function jobMeasureLogic($measure)
@@ -177,26 +165,21 @@ class PropertyInspectorJobAllocationService
             return false;
         });
 
-        if ($property_inspector_pool->count() == 1) {
-            self::allocateJob($property_inspector_pool->first());
-        } else if ($property_inspector_pool->count() > 0) {
-            $this->property_inspector = $property_inspector_pool; // Already a collection
-        }
+        $this->property_inspector = $property_inspector_pool;
     }
 
     public function availabilityLogic($request, $measure)
     {
-        $property_inspector_pool = $this->property_inspector->filter(function ($property_inspector) use ($request, $measure) {
-            $client = (new JobService)->getClient($request);
-            $measure_data = (new JobService)->getMeasure($measure);
+        $client = (new JobService)->getClient($request);
+        $measure_data = (new JobService)->getMeasure($measure);
+
+        $property_inspector_pool = $this->property_inspector->filter(function ($property_inspector) use ($request, $client, $measure_data) {
             // Prefer explicit job first-visit-by if provided on the request (numeric days).
             if (isset($request->first_visit_by) && is_numeric($request->first_visit_by)) {
                 $days_available = (int) $request->first_visit_by;
             } else {
                 $days_available = $client ? (int) $client->clientSlaMetric->job_deadline / 2 : 0;
             }
-            $unbooked_jobs_count = 0;
-
             // count available days from now to 7 days and reduce the count if the property inspector work_sun and work_sat is equals to 0
             for ($i = 1; $i < $days_available + 1; $i++) {
                 $date = Carbon::now()->addDays($i);
@@ -228,14 +211,7 @@ class PropertyInspectorJobAllocationService
             // $days_available -= $sicknessHolidays;
 
             // apply the pi unbooked_jobs dates
-
-            foreach ($property_inspector->job as $job) {
-                if ($job->status == 25) {
-                    $unbooked_jobs_count++;
-                }
-            }
-
-            $total_available_days = $days_available * $property_inspector->hours_spent - $unbooked_jobs_count;
+            $total_available_days = $days_available * $property_inspector->hours_spent - $property_inspector->unbooked_count;
 
             // check if the total available days is greater than the measure duration and positive
             if ($total_available_days > 0 && $total_available_days >= $measure_data->measure_duration) {
@@ -246,11 +222,7 @@ class PropertyInspectorJobAllocationService
 
         });
 
-        if ($property_inspector_pool->count() == 1) {
-            self::allocateJob($property_inspector_pool->first());
-        } else if ($property_inspector_pool->count() > 0) {
-            $this->property_inspector = $property_inspector_pool; // Already a collection
-        }
+        $this->property_inspector = $property_inspector_pool;
     }
 
     public function jobTypeRatingLogic($request)
@@ -274,11 +246,7 @@ class PropertyInspectorJobAllocationService
             return false;
         });
 
-        if ($property_inspector_pool->count() == 1) {
-            self::allocateJob($property_inspector_pool->first());
-        } else if ($property_inspector_pool->count() > 0) {
-            $this->property_inspector = $property_inspector_pool; // Already a collection
-        }
+        $this->property_inspector = $property_inspector_pool;
     }
 
     public function employeePreferenceLogic($request)
@@ -288,7 +256,7 @@ class PropertyInspectorJobAllocationService
 
         foreach ($preferenceOrder as $levelId) {
             $property_inspector_pool = $this->property_inspector->filter(function ($property_inspector) use ($levelId) {
-                return $property_inspector->user->account_level_id == $levelId;
+                return $property_inspector->user?->account_level_id == $levelId;
             });
 
             if ($property_inspector_pool->count() == 1) {
@@ -305,9 +273,8 @@ class PropertyInspectorJobAllocationService
     public function lowestNumberOfAllocatedLogic($request)
     {
 
-        // Use the `job` relation (defined on PropertyInspector) to count allocated/unfinished jobs
         $job_count = $this->property_inspector->mapWithKeys(fn($property_inspector) => [
-            $property_inspector->id => $property_inspector->job ? $property_inspector->job->count() : 0
+            $property_inspector->id => $property_inspector->job_count
         ]);
 
         $lowest_job_count = $job_count->min();
@@ -315,11 +282,7 @@ class PropertyInspectorJobAllocationService
             return $job_count[$property_inspector->id] == $lowest_job_count;
         });
 
-        if ($property_inspector_pool->count() == 1) {
-            self::allocateJob($property_inspector_pool->first());
-        } else if ($property_inspector_pool->count() > 0) {
-            $this->property_inspector = $property_inspector_pool; // Already a collection
-        }
+        $this->property_inspector = $property_inspector_pool;
     }
 
     public function allocateJob($property_inspector)
