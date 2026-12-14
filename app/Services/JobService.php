@@ -318,7 +318,13 @@ class JobService
         $contact_information_1 = substr($contact_primary_tel, 0, 1);
         $contact_information_2 = substr($contact_primary_tel, 0, 2);
 
-        if (in_array($contact_information_1, ['1', '2', '3', '7', '8']) || $contact_information_2 === '44') {
+        // Already has its leading 0 (typed by hand, or added for an earlier measure).
+        if ($contact_information_1 === '0') {
+            return in_array($contact_information_2, ['01', '02', '03', '07', '08'])
+                && in_array(strlen($contact_primary_tel), [10, 11]);
+        }
+
+        if(in_array($contact_information_1, ['1', '2', '3', '7', '8']) || $contact_information_2 === '44') {
 
             if (in_array($contact_information_1, ['1', '2', '3', '7', '8'])) {
                 $contact_primary_tel = "0{$contact_primary_tel}";

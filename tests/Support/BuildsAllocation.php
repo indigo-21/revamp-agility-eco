@@ -80,7 +80,7 @@ trait BuildsAllocation
             'installer_id' => $world['installer'],
             'scheme_id' => $world['scheme'],
             'customer_name' => 'Cus Tomer',
-            // Without the leading 0, as spreadsheets deliver it: the contact check rejects 07...
+            // Without the leading 0, as spreadsheets deliver it.
             'customer_primary_tel' => '7123456789',
             'customer_secondary_tel' => null,
             'customer_email' => null,
