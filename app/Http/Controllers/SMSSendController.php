@@ -2,60 +2,59 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Http\Requests\VerifyOtpRequest;
+use App\Services\OtpService;
 use App\Services\VonageSmsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class SMSSendController extends Controller
 {
-    public function sendSms(VonageSmsService $vonageSmsService, Request $request)
+    public function sendSms(VonageSmsService $vonageSmsService, OtpService $otpService, Request $request)
     {
+        $user = $request->user();
+        $otp = $otpService->issue($user->id);
 
-        $otp = random_int(100000, 999999);
+        // The code lives hashed in the cache; the column stays empty.
+        $user->otp = null;
+        $user->save();
 
-        $pi_contact_info = User::find($request->id);
-
-        $pi_contact_info->otp = $otp;
-
-        $pi_contact_info->save();
-
-        $to = $pi_contact_info->mobile;
-        $message = "Hi {$pi_contact_info->firstname}, Your One-Time Password (OTP) is: {$otp} Please enter this code in the app to verify your identity. Thank you,\n";
+        $message = "Hi {$user->firstname}, Your One-Time Password (OTP) is: {$otp} Please enter this code in the app to verify your identity. Thank you,\n";
 
         try {
-            $vonageSmsService->sendSms($to, $message);
-            return response()->json(['status' => 'success', 'otp' => $otp, 'message' => 'SMS sent successfully.']);
+            $vonageSmsService->sendSms($user->mobile, $message);
         } catch (\Exception $e) {
-            return response()->json(['status' => 'error', 'message' => 'Failed to send SMS: ' . $e->getMessage()], 500);
+            Log::error('OTP SMS failed', ['user_id' => $user->id, 'exception' => $e::class]);
+
+            return response()->json(['status' => 'error', 'message' => 'Failed to send SMS.'], 500);
         }
+
+        return response()->json(['status' => 'success', 'message' => 'SMS sent successfully.']);
     }
 
-    public function verifyOtp(Request $request)
+    public function verifyOtp(VerifyOtpRequest $request, OtpService $otpService)
     {
-        $user = User::find($request->id);
+        $user = $request->user();
+        $code = (string) $request->validated('otp');
 
-        if ($user->otp != $request->otp) {
+        if (! $otpService->verify($user->id, $code)) {
+            Log::warning('OTP rejected', ['user_id' => $user->id]);
+
             throw ValidationException::withMessages([
                 'message' => ['Invalid OTP, please try again.'],
             ]);
         }
 
         $user->otp_verified_at = now();
-
         $user->save();
 
+        // Installed apps store this value and only check that it is not null.
         return response()->json([
             'status' => true,
             'otp_verified_at' => true,
-            'otp' => $user->otp,
+            'otp' => (int) $code,
             'message' => 'OTP verified successfully.',
         ]);
-
-        // if ($user->otp == $request->otp) {
-        //     return response()->json(['status' => true, 'message' => 'OTP verified successfully.']);
-        // } else {
-        //     return response()->json(['status' => false, 'message' => 'Invalid OTP.'], 401);
-        // }
     }
 }
