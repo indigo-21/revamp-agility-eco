@@ -193,8 +193,8 @@ class DataSyncController extends Controller
 
         // If a limit is provided, fetch normally (respecting pagination)
         if ($limit) {
-            $rows = $query->get()->map(function ($item) use ($columns) {
-                return collect($columns)->mapWithKeys(function ($col) use ($item) {
+            $rows = $query->get()->map(function ($item) use ($columns, $tableName) {
+                return $this->redact($tableName, collect($columns)->mapWithKeys(function ($col) use ($item) {
                     $value = $item->$col;
 
                     if ($value instanceof \Carbon\Carbon) {
@@ -202,14 +202,14 @@ class DataSyncController extends Controller
                     }
 
                     return [$col => $value];
-                })->toArray();
+                })->toArray());
             });
 
             return response()->json(array_values($rows->toArray()));
         }
 
         // For large unrestricted queries, stream the JSON response to reduce memory usage
-        return response()->stream(function () use ($query, $columns) {
+        return response()->stream(function () use ($query, $columns, $tableName) {
             $first = true;
             echo '[';
 
@@ -227,7 +227,7 @@ class DataSyncController extends Controller
                 if (! $first) {
                     echo ',';
                 }
-                echo json_encode($row);
+                echo json_encode($this->redact($tableName, $row));
                 $first = false;
             }
 
@@ -242,4 +242,17 @@ class DataSyncController extends Controller
     }
 
 
+
+    /**
+     * Secrets never leave the server. Keys stay present because installed app
+     * versions insert them into a local table where password is NOT NULL.
+     */
+    private function redact(string $table, array $row): array
+    {
+        if ($table !== 'users') {
+            return $row;
+        }
+
+        return array_replace($row, ['password' => '', 'remember_token' => null, 'otp' => null]);
+    }
 }
