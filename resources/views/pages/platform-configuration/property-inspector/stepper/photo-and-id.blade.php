@@ -44,9 +44,9 @@
                         {{ isset($property_inspector) && $property_inspector->id_location === 'With Property Inspector' ? 'selected' : '' }}>
                         With Property Inspector
                     </option>
-                    <option value="At {{ env('EMPLOYER') }}"
-                        {{ isset($property_inspector) && $property_inspector->id_location === 'At' . env('EMPLOYER') ? 'selected' : '' }}>
-                        At {{ env('EMPLOYER') }}
+                    <option value="At {{ config('app.employer') }}"
+                        {{ isset($property_inspector) && $property_inspector->id_location === 'At' . config('app.employer') ? 'selected' : '' }}>
+                        At {{ config('app.employer') }}
                     </option>
                 </x-select>
 

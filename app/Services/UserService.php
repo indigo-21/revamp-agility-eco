@@ -45,8 +45,8 @@ class UserService
         $user->save();
 
         if (!$user_id) {
-            $appName = env('APP_NAME');
-            $appUrl = env('APP_URL');
+            $appName = config('app.name');
+            $appUrl = config('app.url');
             // $email = 'james.zarsuelo@indigo21.com';
             $subject = "Welcome to $appName – Your Account Details";
 

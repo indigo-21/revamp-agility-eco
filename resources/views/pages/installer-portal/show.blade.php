@@ -37,7 +37,7 @@
                 </div>
                 <div class="col-md-12">
                     <div class="callout callout-info">
-                        <p>The measures that you installed and lodged with <b>{{ env('EMPLOYER') }}</b> having
+                        <p>The measures that you installed and lodged with <b>{{ config('app.employer') }}</b> having
                             certificate
                             number
                             <b>{{ $job->cert_no }}</b> and Unique Measure Reference (UMR)

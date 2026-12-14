@@ -89,7 +89,7 @@
                         </x-select>
 
                         <x-input name="pi_employer" label="Employer"
-                            value="{{ isset($property_inspector) ? $property_inspector->pi_employer : env('EMPLOYER') }}"
+                            value="{{ isset($property_inspector) ? $property_inspector->pi_employer : config('app.employer') }}"
                             :required="true" />
 
                         @foreach ($job_types as $job_type)

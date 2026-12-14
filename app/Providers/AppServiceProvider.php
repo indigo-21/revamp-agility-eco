@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Force HTTPS in production or when FORCE_HTTPS is true
         if (config('app.env') === 'production' || 
-            env('FORCE_HTTPS', false) || 
+            config('app.force_https') || 
             request()->isSecure()) {
             URL::forceScheme('https');
         }

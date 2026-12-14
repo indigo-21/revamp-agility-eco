@@ -217,10 +217,9 @@ class RemediationService
 
     public function sendEmailRemediation($job, $emailTemplates)
     {
-        // $email = env('EMPLOYER_EMAIL');
         $email = $job->installer->user->email;
         $subject = $emailTemplates->subject;
-        $appUrl = env('APP_URL');
+        $appUrl = config('app.url');
 
         $data = [
             '_INSTALLER_NAME_' => $job->installer->user->firstname . ' ' . $job->installer->user->lastname,

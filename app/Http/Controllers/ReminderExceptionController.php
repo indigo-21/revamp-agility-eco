@@ -45,7 +45,7 @@ class ReminderExceptionController extends Controller
 
         }
 
-        $appUrl = env('APP_URL');
+        $appUrl = config('app.url');
 
         $firstTemplateCat1 = MessageTemplate::where('data_id', 7)
             ->where('remediation_type', 'cat1')

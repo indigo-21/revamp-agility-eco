@@ -49,7 +49,7 @@ class SicknessHolidayController extends Controller
             ->where('type', 'email')
             ->first();
 
-        $email = env('EMPLOYER_EMAIL');
+        $email = config('mail.employer_address');
         $subject = $emailTemplates->subject;
 
         $data = [

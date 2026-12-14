@@ -170,10 +170,10 @@ class PropertyInspectorController extends Controller
 
     public function piDashboard()
     {
-        $url = env('APP_URL');
+        $url = config('app.url');
 
         $propertyInspector = auth()->user()->propertyInspector;
-        $qrCode = QrCode::size(300)->generate('{"url": "' . $url . '/"}');
+        $qrCode = QrCode::size(300)->generate('{"url": "' . rtrim($url, '/') . '/"}');
 
         return view('pages.property-inspector-portal.index')
             ->with('property_inspector', $propertyInspector)

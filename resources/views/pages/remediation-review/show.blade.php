@@ -39,7 +39,7 @@
                     <div class="callout callout-info">
                         Measure CAT <br/>
                         <strong>{{ $job->jobMeasure->measure->measure_cat }}</strong>
-                        {{-- <p>The measures that you installed and lodged with <b>{{ env('EMPLOYER') }}</b> having
+                        {{-- <p>The measures that you installed and lodged with <b>{{ config('app.employer') }}</b> having
                             certificate
                             number
                             <b>{{ $job->cert_no }}</b> and Unique Measure Reference (UMR)
