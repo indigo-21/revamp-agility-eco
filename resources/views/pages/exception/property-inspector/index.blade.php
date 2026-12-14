@@ -124,13 +124,13 @@
                                             <td>{{ $job->first_visit_by }}</td>
                                             <td>{{ $job->created_at }}</td>
                                             <td>
-                                                <span class="right badge badge-{{ $job->jobStatus->color_scheme }}">
-                                                    {{ $job->jobStatus->description }}
+                                                <span class="right badge badge-{{ $job->jobStatus?->color_scheme }}">
+                                                    {{ $job->jobStatus?->description }}
                                                 </span>
                                             </td>
-                                            <td>{{ $job->client->user->firstname }} {{ $job->client->user->lastname }}</td>
-                                            <td>{{ $job->property->city }}</td>
-                                            <td>{{ $job->property->postcode }}</td>
+                                            <td>{{ $job->client?->user?->firstname }} {{ $job->client?->user?->lastname }}</td>
+                                            <td>{{ $job->property?->city }}</td>
+                                            <td>{{ $job->property?->postcode }}</td>
                                             <td>{{ $job->duration }}</td>
                                             <td class="text-center">
                                                 <x-button-permission type="create" :permission="$userPermission" as="a"

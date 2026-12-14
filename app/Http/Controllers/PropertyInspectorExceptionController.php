@@ -15,7 +15,8 @@ class PropertyInspectorExceptionController extends Controller
     public function index()
     {
 
-        $jobs = Job::selectRaw('*, SUBSTRING(job_number, 1, LENGTH(job_number) - 3) as job_group')
+        $jobs = Job::with(['jobStatus', 'client.user', 'property'])
+            ->selectRaw('*, SUBSTRING(job_number, 1, LENGTH(job_number) - 3) as job_group')
             ->whereIn('job_status_id', [22])
             ->groupBy('job_group')
             ->get();

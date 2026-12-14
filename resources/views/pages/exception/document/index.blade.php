@@ -68,13 +68,12 @@
                                                 <tbody>
                                                     @foreach ($documentExpires as $document)
                                                         <tr>
-                                                            <td>{{ $document->user->firstname }}
-                                                                {{ $document->user->lastname }}</td>
+                                                            <td>{{ \App\Support\JobListColumns::fullName($document?->user) ?: 'N/A' }}</td>
                                                             <td>PHOTO</td>
                                                             <td>
-                                                                <a href="{{ asset("storage/profile_images/{$document->user->photo}") }}"
+                                                                <a href="{{ asset("storage/profile_images/{$document->user?->photo}") }}"
                                                                     target="_blank">
-                                                                    {{ $document->user->photo }}
+                                                                    {{ $document->user?->photo }}
                                                                 </a>
                                                             </td>
                                                             <td>{{ $document->photo_expiry }}</td>
@@ -104,8 +103,7 @@
                                                 <tbody>
                                                     @foreach ($qualificationExpires as $qualification)
                                                         <tr>
-                                                            <td>{{ $qualification->propertyInspector->user->firstname }}
-                                                                {{ $qualification->propertyInspector->user->lastname }}</td>
+                                                            <td>{{ \App\Support\JobListColumns::fullName($qualification->propertyInspector?->user) ?: 'N/A' }}</td>
                                                             <td>{{ $qualification->name }}</td>
                                                             <td>
                                                                 <a href="{{ asset("storage/qualification_certificate/{$qualification->certificate}") }}"
@@ -139,10 +137,9 @@
                                                 <tbody>
                                                     @foreach ($measureExpires as $measure)
                                                         <tr>
-                                                            <td>{{ $measure->propertyInspector->user->firstname }}
-                                                                {{ $measure->propertyInspector->user->lastname }}
+                                                            <td>{{ \App\Support\JobListColumns::fullName($measure->propertyInspector?->user) ?: 'N/A' }}
                                                             </td>
-                                                            <td>{{ $measure->measure->measure_cat }}</td>
+                                                            <td>{{ $measure->measure?->measure_cat ?? 'N/A' }}</td>
                                                             <td>
                                                                 <a href="{{ asset("storage/measure_certificate/{$measure->cert}") }}"
                                                                     target="_blank">
