@@ -87,6 +87,11 @@ class DataSyncController extends Controller
             ]);
         }
 
+        // Received changes stay on the server: phones would send them back again.
+        if ($request->table === 'temp_sync_logs') {
+            return response()->json([]);
+        }
+
         $model = $modelMap[$request->table];
         $tableName = (new $model)->getTable();
 
