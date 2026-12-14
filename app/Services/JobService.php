@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\AllocationBusy;
 use App\Models\Client;
 use App\Models\Customer;
 use App\Models\Exception;
@@ -12,10 +13,20 @@ use App\Models\Measure;
 use App\Models\Property;
 use App\Models\Scheme;
 use Carbon\Carbon;
+use Closure;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class JobService
 {
     public function store($request)
+    {
+        // All measures save together or none do.
+        return $this->exclusively(fn () => $this->storeMeasures($request));
+    }
+
+    private function storeMeasures($request)
     {
         foreach ($request->measures as $measure) {
             $job = new Job;
@@ -69,6 +80,11 @@ class JobService
     }
 
     public function update($request, $measure)
+    {
+        return $this->exclusively(fn () => $this->updateJob($request, $measure));
+    }
+
+    private function updateJob($request, $measure)
     {
         $job = Job::find($request->id);
 
@@ -341,5 +357,19 @@ class JobService
     public function getMeasure($measure)
     {
         return Measure::where('measure_cat', $measure['measure_cat'])->first();
+    }
+
+    /**
+     * Job numbers and inspector capacity are read then written, so only one
+     * caller may do that at a time. The lock is released after the commit.
+     */
+    private function exclusively(Closure $work): mixed
+    {
+        try {
+            return Cache::lock('job-allocation', config('allocation.lock_seconds'))
+                ->block(config('allocation.lock_wait_seconds'), fn () => DB::transaction($work, 3));
+        } catch (LockTimeoutException) {
+            throw new AllocationBusy;
+        }
     }
 }
