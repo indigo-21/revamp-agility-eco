@@ -23,7 +23,7 @@ class JobService
     public function store($request)
     {
         // All measures save together or none do.
-        return $this->exclusively(fn () => $this->storeMeasures($request));
+        return $this->exclusively(fn () => $this->storeMeasures(clone $request));
     }
 
     private function storeMeasures($request)
@@ -81,7 +81,7 @@ class JobService
 
     public function update($request, $measure)
     {
-        return $this->exclusively(fn () => $this->updateJob($request, $measure));
+        return $this->exclusively(fn () => $this->updateJob(clone $request, $measure));
     }
 
     private function updateJob($request, $measure)
@@ -362,6 +362,7 @@ class JobService
     /**
      * Job numbers and inspector capacity are read then written, so only one
      * caller may do that at a time. The lock is released after the commit.
+     * $work runs again after a deadlock, so it must not keep changes to its input.
      */
     private function exclusively(Closure $work): mixed
     {

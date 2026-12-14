@@ -78,6 +78,32 @@ class BusyAllocationTest extends TestCase
         $this->assertSame('Imported 2 of 3 jobs. Allocation is busy, try again.', $response->getSession()->get('error'));
     }
 
+    public function test_job_page_shows_the_busy_upload_message(): void
+    {
+        $this->actingAs($this->makeUser());
+        session()->flash('error', 'Imported 2 of 3 jobs. Allocation is busy, try again.');
+
+        $page = view('pages.job.index')->with([
+            'userPermission' => 3, 'navigations' => collect(), 'clients' => collect(), 'jobTypes' => collect(),
+            'jobStatuses' => collect(), 'propertyInspectors' => collect(), 'installers' => collect(), 'schemes' => collect(),
+            'outwardPostcodes' => collect(),
+            'dataTable' => new class
+            {
+                public function __call($method, $arguments): string
+                {
+                    return '';
+                }
+            },
+        ])->renderSections()['content'];
+
+        $this->assertStringContainsString('Imported 2 of 3 jobs. Allocation is busy, try again.', $page);
+    }
+
+    public function test_job_form_script_shows_the_server_message(): void
+    {
+        $this->assertStringContainsString('responseJSON?.message', file_get_contents(public_path('assets/js/job-stepper.js')));
+    }
+
     public function test_reimporting_an_exception_says_busy(): void
     {
         $this->makeAllocatableInspector();

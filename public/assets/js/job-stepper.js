@@ -150,7 +150,7 @@ $(function () {
                     errorList += '</ul>';
                     alertBox.html(errorList);
                 } else {
-                    alertBox.text('Something went wrong. Please try again.');
+                    alertBox.text(xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                 }
             }
         });

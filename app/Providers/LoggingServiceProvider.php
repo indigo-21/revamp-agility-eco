@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
@@ -62,6 +63,16 @@ class LoggingServiceProvider extends ServiceProvider
             'command' => $event->task->command,
             'exception' => $event->exception::class,
         ]));
+
+        // A command that exits non-zero "finishes"; no failure event is fired for it.
+        Event::listen(ScheduledTaskFinished::class, function (ScheduledTaskFinished $event) {
+            if ((int) $event->task->exitCode !== 0) {
+                Log::channel('jobs')->error('Scheduled command failed', [
+                    'command' => $event->task->command,
+                    'exit_code' => $event->task->exitCode,
+                ]);
+            }
+        });
     }
 
     private function logSecurityEvents(): void

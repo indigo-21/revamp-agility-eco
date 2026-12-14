@@ -70,6 +70,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 30),
+            'permission' => 0664,
             'replace_placeholders' => true,
         ],
 
@@ -78,6 +79,7 @@ return [
             'path' => storage_path('logs/slow-queries.log'),
             'level' => 'debug',
             'days' => env('LOG_DAILY_DAYS', 30),
+            'permission' => 0664,
         ],
 
         'jobs' => [
@@ -85,6 +87,7 @@ return [
             'path' => storage_path('logs/jobs.log'),
             'level' => 'debug',
             'days' => env('LOG_DAILY_DAYS', 30),
+            'permission' => 0664,
         ],
 
         'security' => [
@@ -92,6 +95,7 @@ return [
             'path' => storage_path('logs/security.log'),
             'level' => 'debug',
             'days' => env('LOG_DAILY_DAYS', 30),
+            'permission' => 0664,
         ],
 
         'slack' => [

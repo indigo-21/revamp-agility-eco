@@ -5,6 +5,7 @@ namespace Tests\Feature\Logging;
 use App\Models\Job;
 use App\Providers\LoggingServiceProvider;
 use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\Job as QueueJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -136,6 +137,27 @@ class LoggingTest extends TestCase
         event(new ScheduledTaskFailed($task, new \RuntimeException('boom')));
 
         $this->assertStringContainsString('app:send-queued-sms-command', $this->records('jobs')[0]->context['command']);
+    }
+
+    public function test_non_zero_exit_of_a_scheduled_command_goes_to_jobs(): void
+    {
+        $task = app(Schedule::class)->command('app:send-queued-sms-command');
+        $task->exitCode = 0;
+        event(new ScheduledTaskFinished($task, 1.0));
+        $this->assertSame([], $this->records('jobs'));
+
+        $task->exitCode = 1;
+        event(new ScheduledTaskFinished($task, 1.0));
+
+        $this->assertStringContainsString('app:send-queued-sms-command', $this->records('jobs')[0]->context['command']);
+    }
+
+    public function test_daily_logs_are_group_writable(): void
+    {
+        foreach (['daily', 'slow_queries', 'jobs', 'security'] as $channel) {
+            $config = require base_path('config/logging.php');
+            $this->assertSame(0664, $config['channels'][$channel]['permission'] ?? null, $channel);
+        }
     }
 
     public function test_lazy_load_is_logged_once_not_thrown(): void
