@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * The installed app sends each change as the SQL it ran locally, and deletes
@@ -55,13 +56,14 @@ class TempSyncLogsController extends Controller
                 TempSyncLogs::create($record + ['status' => 'applied', 'sql_query' => '']);
             }, 3);
         } catch (UnsupportedStatement $e) {
-            $held = TempSyncLogs::create($record + ['status' => 'held', 'reason' => $e->getMessage(), 'sql_query' => $query]);
-
-            Log::channel('security')->warning('Sync change held', [
-                'user_id' => $user->id, 'log_id' => $held->id, 'reason' => $e->getMessage(), 'ip' => $ip,
-            ]);
+            $this->hold($record, $query, $e->getMessage(), $ip);
         } catch (NotReady $e) {
-            return response()->json(['message' => $e->getMessage()], 503);
+            // If what it belongs to is held, waiting would never end.
+            if (! $this->isHeld($user, $e->parentId)) {
+                return response()->json(['message' => $e->getMessage()], 503);
+            }
+
+            $this->hold($record, $query, 'belongs to a held change', $ip);
         } catch (QueryException $e) {
             // Its message holds the values, so only the codes are logged.
             Log::error('Sync write failed', ['user_id' => $user->id, 'code' => $e->getCode()]);
@@ -70,5 +72,22 @@ class TempSyncLogsController extends Controller
         }
 
         return response()->json(['message' => 'Query stored successfully']);
+    }
+
+    private function hold(array $record, string $query, string $reason, ?string $ip): void
+    {
+        $held = TempSyncLogs::create($record + ['status' => 'held', 'reason' => $reason, 'sql_query' => $query]);
+
+        Log::channel('security')->warning('Sync change held', [
+            'user_id' => $record['user_id'], 'log_id' => $held->id, 'reason' => $reason, 'ip' => $ip,
+        ]);
+    }
+
+    private function isHeld(User $user, string $parentId): bool
+    {
+        return Str::isUuid($parentId) && TempSyncLogs::where('user_id', $user->id)
+            ->where('status', 'held')
+            ->where('sql_query', 'like', "%{$parentId}%")
+            ->exists();
     }
 }

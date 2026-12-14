@@ -54,7 +54,7 @@ Accepted grammar: `INSERT INTO t (cols) VALUES (literals)`, one row; `UPDATE t S
 - Consumes `ParsedStatement`.
 - `SyncApplier::apply(ParsedStatement $statement, User $user): void`; throws `UnsupportedStatement` (not allowed or not theirs) or `NotReady` (parent survey or photo not there yet).
 
-Allowed columns per table are those in the app's templates under `SurveyorsApp/util/db`. Job-number keys are stripped of leading and trailing `%` and matched with `=`.
+Allowed columns per table are those in the app's templates under `SurveyorsApp/util/db`. Job-number keys are stripped of leading and trailing `%` and match that number or `number-%` (the group), limited to the sender's jobs.
 
 - [ ] **Step 1: Failing tests:** each app statement changes the expected row; another inspector's job is rejected for every table and unchanged; booking with another `user_id` or `property_inspector_id` rejected; unknown column or table (`users`) rejected; disallowed status rejected; old job update leaves a closed job alone; substring number touches nothing else; photo before survey throws `NotReady`; `is_sent` 1 rejected.
 - [ ] **Step 2:** Run. Expected: FAIL.

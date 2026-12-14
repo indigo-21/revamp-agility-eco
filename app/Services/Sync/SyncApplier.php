@@ -59,7 +59,7 @@ class SyncApplier
             $this->reject('booking made in another name');
         }
 
-        $this->ownJob('job_number', (string) $values['job_number']);
+        $this->ownGroup((string) $values['job_number']);
 
         DB::table('bookings')->insert($values);
     }
@@ -101,7 +101,7 @@ class SyncApplier
         }
 
         $survey = DB::table('completed_job_photos')->where('id', (string) $statement->key)->value('completed_job_id')
-            ?? throw new NotReady('photo not received yet');
+            ?? throw new NotReady('photo not received yet', (string) $statement->key);
         $this->ownSurvey($survey);
 
         DB::table('completed_job_photos')->where('id', (string) $statement->key)->update($statement->values);
@@ -138,11 +138,11 @@ class SyncApplier
             $this->reject('change not accepted for a visit');
         }
 
-        // The app wraps the number in % for LIKE; only the exact job is meant.
-        $id = $this->ownJob('job_number', trim((string) $statement->key, '%'));
+        // The app wraps the number in % for LIKE.
+        $ids = $this->ownGroup(trim((string) $statement->key, '%'));
 
         // Older app versions leave the condition out; closed jobs stay closed.
-        $query = DB::table('jobs')->where('id', $id)->whereIn('job_status_id', self::OPEN_STATUSES);
+        $query = DB::table('jobs')->whereIn('id', $ids)->whereIn('job_status_id', self::OPEN_STATUSES);
 
         $statement->increments === []
             ? $query->update($statement->values)
@@ -151,11 +151,12 @@ class SyncApplier
 
     private function result(ParsedStatement $statement): void
     {
-        $this->columns($statement->values, self::RESULT_COLUMNS, ['job_status_id', 'invoice_status_id']);
+        // Early app versions send no invoice status.
+        $this->columns($statement->values, self::RESULT_COLUMNS, ['job_status_id']);
 
         if ($statement->increments !== [] || $statement->openOnly
             || ! in_array((string) $statement->values['job_status_id'], self::RESULT_STATUSES, true)
-            || (string) $statement->values['invoice_status_id'] !== '2') {
+            || (string) ($statement->values['invoice_status_id'] ?? '2') !== '2') {
             $this->reject('change not accepted for a survey result');
         }
 
@@ -167,9 +168,28 @@ class SyncApplier
     private function ownSurvey(string $surveyId): void
     {
         $jobId = DB::table('completed_jobs')->where('id', $surveyId)->value('job_id')
-            ?? throw new NotReady('survey not received yet');
+            ?? throw new NotReady('survey not received yet', $surveyId);
 
         $this->ownJob('id', (string) $jobId);
+    }
+
+    /**
+     * The app knows a property's jobs by their shared number: AES0000000001
+     * covers AES0000000001-01, -02 and so on.
+     *
+     * @return list<int> the sender's jobs among them
+     */
+    private function ownGroup(string $number): array
+    {
+        $ids = $number === '' ? [] : DB::table('jobs')
+            ->where('property_inspector_id', $this->inspectorId)
+            ->where(fn ($query) => $query
+                ->where('job_number', $number)
+                ->orWhere('job_number', 'like', addcslashes($number, '%_\\').'-%'))
+            ->pluck('id')
+            ->all();
+
+        return $ids !== [] ? $ids : $this->reject('not one of your jobs');
     }
 
     private function ownJob(string $column, string $value): int

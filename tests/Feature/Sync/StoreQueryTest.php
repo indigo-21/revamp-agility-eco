@@ -34,7 +34,7 @@ class StoreQueryTest extends TestCase
         }
         $this->inspector = $this->makeInspector();
         $piId = (int) DB::table('property_inspectors')->where('user_id', $this->inspector->id)->value('id');
-        $this->job = $this->makeJob(25, 'NC', ['property_inspector_id' => $piId, 'job_number' => 'AES001', 'max_noshow' => 0]);
+        $this->job = $this->makeJob(25, 'NC', ['property_inspector_id' => $piId, 'job_number' => 'AES001-01', 'max_noshow' => 0]);
         $this->actingAs($this->inspector, 'sanctum');
     }
 
@@ -88,6 +88,18 @@ class StoreQueryTest extends TestCase
         $this->send($sql)->assertStatus(503);
 
         $this->assertSame(0, DB::table('temp_sync_logs')->count());
+    }
+
+    public function test_photos_of_a_held_survey_are_held_too(): void
+    {
+        $survey = (string) Str::uuid();
+        $photo = (string) Str::uuid();
+        $this->send($this->appSql(self::SQL_SURVEY, [$survey, 0, '10:00:00', '0,0', 'Compliant', 'ok', 0, 0, 1, 1, null, null, 'x', 'x']))->assertOk();
+
+        $this->send($this->appSql(self::SQL_PHOTO, [$photo, $survey, 'a.jpg', 'f', 0, 'x', 'x', null]))->assertOk();
+        $this->send($this->appSql(self::SQL_PHOTO_STATUS, [1, $photo]))->assertOk();
+
+        $this->assertSame(['held', 'held', 'held'], DB::table('temp_sync_logs')->pluck('status')->all());
     }
 
     public function test_overlapping_request_from_the_same_user_waits(): void

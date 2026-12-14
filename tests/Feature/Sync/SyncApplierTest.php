@@ -44,7 +44,7 @@ class SyncApplierTest extends TestCase
 
         $this->inspector = $this->makeInspector();
         $this->piId = (int) DB::table('property_inspectors')->where('user_id', $this->inspector->id)->value('id');
-        $this->job = $this->makeJob(25, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES001', 'max_noshow' => 0]);
+        $this->job = $this->makeJob(25, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES001-01', 'max_noshow' => 0]);
     }
 
     public function test_booking_and_every_job_update(): void
@@ -98,7 +98,7 @@ class SyncApplierTest extends TestCase
     {
         $other = $this->makeInspector();
         $otherPi = (int) DB::table('property_inspectors')->where('user_id', $other->id)->value('id');
-        $theirs = $this->makeJob(25, 'NC', ['property_inspector_id' => $otherPi, 'job_number' => 'AES002', 'max_noshow' => 0]);
+        $theirs = $this->makeJob(25, 'NC', ['property_inspector_id' => $otherPi, 'job_number' => 'AES002-01', 'max_noshow' => 0]);
         $survey = (string) Str::uuid();
         $photo = (string) Str::uuid();
         $this->apply(self::SQL_SURVEY, $this->surveyParams($survey, $theirs->id), $other);
@@ -146,11 +146,48 @@ class SyncApplierTest extends TestCase
 
     public function test_only_the_exact_job_number_changes(): void
     {
-        $longer = $this->makeJob(25, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES0012']);
+        $longer = $this->makeJob(25, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES0012-01']);
 
         $this->apply(self::SQL_JOB_STATUS, [1, self::AT, '%AES001%']);
 
         $this->assertSame(25, (int) $longer->fresh()->job_status_id);
+    }
+
+    public function test_a_change_reaches_every_measure_in_the_group(): void
+    {
+        $second = $this->makeJob(25, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES001-02', 'max_noshow' => 0]);
+        $closed = $this->makeJob(3, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES001-03', 'max_noshow' => 0]);
+        $someoneElses = $this->makeJob(25, 'NC', ['job_number' => 'AES001-04', 'max_noshow' => 0]);
+
+        $this->apply(self::SQL_NO_SHOW, ['1', self::AT, '%AES001%']);
+
+        $this->assertJob(['max_noshow' => 1, 'job_status_id' => 1]);
+        $this->assertSame([1, 1], [(int) $second->fresh()->max_noshow, (int) $second->fresh()->job_status_id]);
+        $this->assertSame(0, (int) $closed->fresh()->max_noshow);
+        $this->assertSame(0, (int) $someoneElses->fresh()->max_noshow);
+    }
+
+    public function test_a_full_job_number_still_means_that_job_only(): void
+    {
+        $second = $this->makeJob(25, 'NC', ['property_inspector_id' => $this->piId, 'job_number' => 'AES001-02']);
+
+        $this->apply(self::SQL_JOB_STATUS, [1, self::AT, '%AES001-01%']);
+
+        $this->assertJob(['job_status_id' => 1]);
+        $this->assertSame(25, (int) $second->fresh()->job_status_id);
+    }
+
+    public function test_wildcards_in_a_job_number_match_nothing(): void
+    {
+        $this->assertRejected($this->appSql(self::SQL_JOB_STATUS, [1, self::AT, '%AES_01%']));
+        $this->assertRejected($this->appSql(self::SQL_JOB_STATUS, [1, self::AT, '%A%1%']));
+    }
+
+    public function test_survey_result_from_an_older_app_without_an_invoice_status(): void
+    {
+        $this->applySql("UPDATE jobs SET job_status_id = '3', last_update = 'x', job_remediation_type = '', rework_deadline = '".self::AT."' WHERE id LIKE '{$this->job->id}'");
+
+        $this->assertJob(['job_status_id' => 3, 'invoice_status_id' => null]);
     }
 
     public function test_old_app_update_still_skips_closed_jobs(): void

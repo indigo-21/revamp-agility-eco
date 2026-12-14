@@ -17,7 +17,7 @@ Matched on shape (whitespace ignored), with values read using SQLite quoting (`'
 | Statement | Allowed only when |
 |---|---|
 | `INSERT INTO bookings` | `user_id` and `property_inspector_id` are the sender's, and the job is theirs |
-| `UPDATE jobs ... WHERE job_number LIKE` (booking, rebook, no-show, close; with or without `AND job_status_id IN (1, 2, 25)`) | the job is theirs; `%` around the number is stripped and the match is exact |
+| `UPDATE jobs ... WHERE job_number LIKE` (booking, rebook, no-show, close; with or without `AND job_status_id IN (1, 2, 25)`) | the sender has a job in that group. The app sends the group number (`AES0000000001` covers `-01`, `-02`); the change reaches the sender's open jobs in it |
 | `UPDATE jobs ... WHERE id LIKE` (survey completed) | the job is theirs |
 | `INSERT INTO completed_jobs` | the job is theirs |
 | `INSERT INTO completed_job_photos`, `UPDATE completed_job_photos SET status` | the photo's survey belongs to their job |
