@@ -2,13 +2,19 @@
 
 namespace App\Console\Commands;
 
-use App\Models\MessageTemplate;
+use App\Enums\EmailKind;
+use App\Jobs\SendDispatchedEmail;
 use App\Models\QueuedSms;
-use App\Services\MailService;
+use App\Services\EmailDispatcher;
+use App\Services\RemediationEmailComposer;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SendQueuedSmsCommand extends Command
 {
+    private const GIVE_UP_AFTER_DAYS = 30;
+
     /**
      * The name and signature of the console command.
      *
@@ -21,91 +27,79 @@ class SendQueuedSmsCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Send Email Notifications';
+    protected $description = 'Queue the result emails for surveyed jobs';
+
+    /** @var array<string, bool> */
+    private array $hasTemplate = [];
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(EmailDispatcher $dispatcher, RemediationEmailComposer $composer)
     {
-        $queuedSms = QueuedSms::where('is_sent', 0)
-            ->get();
-        $appUrl = env('APP_URL');
-
-        $failedJobTemplate = MessageTemplate::where('data_id', 3)
-            ->where('is_active', 1)
-            ->where('type', 'email')
-            ->first();
-
-        $passedJobTemplate = MessageTemplate::where('data_id', 6)
-            ->where('is_active', 1)
-            ->where('type', 'email')
-            ->first();
-
-        if ($queuedSms->isNotEmpty()) {
-            foreach ($queuedSms as $queuedSmsItem) {
-                $job = $queuedSmsItem->job;
-                if ($queuedSmsItem->job->job_status_id === 16) {
-
-                    if (!$failedJobTemplate) {
-                        continue; // Skip if template not found
-                    }
-                    $email = $job->installer->user->email;
-                    $subject = $job->job_remediation_type . ' - ' . $failedJobTemplate->subject;
-
-                    $data = [
-                        '_INSTALLER_NAME_' => $job->installer->user->firstname . ' ' . $job->installer->user->lastname,
-                        '_CERT_NO_' => $job->cert_no,
-                        '_CLIENT_' => $job->client->user->firstname . ' ' . $job->client->user->lastname,
-                        '_UMR_' => $job->jobMeasure->umr,
-                        '_INSPECTION_DATE_' => $job->schedule_date,
-                        '_NC_TYPE_' => $job->job_remediation_type,
-                        '_REMEDIATION_DEADLINE_' => $job->rework_deadline,
-                        '_HOUSENAME_NUMBER_' => $job->property->house_flat_prefix,
-                        '_ADDRESS_LINE_1_' => $job->property->address1,
-                        '_POSTCODE_' => $job->property->postcode,
-                        '_LINK_' => '<a href="' . $appUrl . '">' . $appUrl . '</a>',
-                    ];
-
-                    $template = $failedJobTemplate->content;
-
-                    (new MailService)->sendEmail($subject, $template, $email, $data, true);
-
-                    $queuedSmsItem->is_sent = 1;
-                    $queuedSmsItem->save();
-
-
-                } elseif ($queuedSmsItem->job->job_status_id === 3) {
-
-                    if (!$passedJobTemplate) {
-                        continue; // Skip if template not found
-                    }
-                    $email = $job->installer->user->email;
-                    $subject = 'Passed - ' . $passedJobTemplate->subject;
-
-                    $data = [
-                        '_INSTALLER_NAME_' => $job->installer->user->firstname . ' ' . $job->installer->user->lastname,
-                        '_CERT_NO_' => $job->cert_no,
-                        '_CLIENT_' => $job->client->user->firstname . ' ' . $job->client->user->lastname,
-                        '_UMR_' => $job->jobMeasure->umr,
-                        '_INSPECTION_DATE_' => $job->schedule_date,
-                        '_NC_TYPE_' => $job->job_remediation_type,
-                        '_REMEDIATION_DEADLINE_' => $job->rework_deadline,
-                        '_HOUSENAME_NUMBER_' => $job->property->house_flat_prefix,
-                        '_ADDRESS_LINE_1_' => $job->property->address1,
-                        '_POSTCODE_' => $job->property->postcode,
-                        '_LINK_' => '<a href="' . $appUrl . '">' . $appUrl . '</a>',
-                    ];
-
-                    $template = $passedJobTemplate->content;
-
-                    (new MailService)->sendEmail($subject, $template, $email, $data, true);
-
-                    $queuedSmsItem->is_sent = 1;
-                    $queuedSmsItem->save();
+        QueuedSms::query()
+            ->where('is_sent', 0)
+            ->whereNull('deleted_at')
+            ->with('job')
+            ->chunkById(200, function ($rows) use ($dispatcher, $composer) {
+                foreach ($rows as $row) {
+                    $this->handOff($row, $dispatcher, $composer);
                 }
-                $this->info('Email sent for job ID: ' . $job->id);
-            }
+            });
+
+        $dispatcher->sweep();
+    }
+
+    private function handOff(QueuedSms $row, EmailDispatcher $dispatcher, RemediationEmailComposer $composer): void
+    {
+        $job = $row->job;
+
+        if ($job === null) {
+            $this->markHandled($row, 'job deleted or missing');
+
+            return;
         }
+
+        $kind = match ((int) $job->job_status_id) {
+            16 => EmailKind::ResultFailed,
+            3 => EmailKind::ResultPassed,
+            default => null,
+        };
+
+        if ($kind === null) {
+            if ($row->created_at?->lt(now()->subDays(self::GIVE_UP_AFTER_DAYS))) {
+                $this->markHandled($row, 'job never reached a result status');
+            }
+
+            return;
+        }
+
+        // No template yet: leave the row so it goes out once one is added.
+        $this->hasTemplate[$kind->value] ??= $composer->templateFor($kind, $job) !== null;
+
+        if (! $this->hasTemplate[$kind->value]) {
+            return;
+        }
+
+        // A replayed app insert repeats created_at; a later inspection does not.
+        $stamp = $row->created_at?->format('YmdHis') ?? "row{$row->id}";
+
+        $dispatchId = DB::transaction(function () use ($row, $job, $kind, $stamp, $dispatcher) {
+            $id = $dispatcher->record($job->id, $kind, "{$kind->value}:{$job->id}:{$stamp}");
+            $row->forceFill(['is_sent' => 1])->save();
+
+            return $id;
+        }, 3);
+
+        if ($dispatchId !== null) {
+            SendDispatchedEmail::dispatch($dispatchId);
+        }
+    }
+
+    private function markHandled(QueuedSms $row, string $reason): void
+    {
+        $row->forceFill(['is_sent' => 1])->save();
+
+        Log::warning('Queued email dropped', ['queued_sms_id' => $row->id, 'job_id' => $row->job_id, 'reason' => $reason]);
     }
 }
