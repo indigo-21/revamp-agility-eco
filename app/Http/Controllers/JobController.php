@@ -163,13 +163,6 @@ class JobController extends Controller
             $query = $dataTable->getFilteredQuery();
         }
 
-
-        Log::info('Jobs CSV export params', [
-            'search' => $request->input('search.value'),
-            'columns' => $request->input('columns'),
-            'request' => $request->all(),
-        ]);
-
         $filename = 'Jobs_' . now()->format('YmdHis') . '.csv';
 
         return response()->streamDownload(function () use ($query, $isAdmin, $start, $length) {

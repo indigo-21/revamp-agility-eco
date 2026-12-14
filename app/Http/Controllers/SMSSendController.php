@@ -39,7 +39,7 @@ class SMSSendController extends Controller
         $code = (string) $request->validated('otp');
 
         if (! $otpService->verify($user->id, $code)) {
-            Log::warning('OTP rejected', ['user_id' => $user->id]);
+            Log::channel('security')->warning('OTP rejected', ['user_id' => $user->id, 'ip' => $request->ip()]);
 
             throw ValidationException::withMessages([
                 'message' => ['Invalid OTP, please try again.'],

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -26,12 +27,16 @@ class AuthController extends Controller
             ->first();
 
         if (!$user) {
+            $this->logRefusedLogin($request, null);
+
             throw ValidationException::withMessages([
                 'email' => ['The account you are trying to access does not exist or not a Property Inspector.'],
             ]);
         }
 
         if ($user->propertyInspector->is_active == 0) {
+            $this->logRefusedLogin($request, $user->id);
+
             throw ValidationException::withMessages([
                 'email' => ['Your account is not active. Please contact the administrator.'],
             ]);
@@ -52,6 +57,12 @@ class AuthController extends Controller
             'token' => $user->createToken('auth_token')->plainTextToken,
             'user' => $user,
         ]);
+    }
+
+    /** A wrong password is logged by the auth Failed event; these never reach it. */
+    private function logRefusedLogin(Request $request, ?int $userId): void
+    {
+        Log::channel('security')->warning('Login refused', ['user_id' => $userId, 'ip' => $request->ip()]);
     }
 
     public function logout(Request $request, OtpService $otpService)
