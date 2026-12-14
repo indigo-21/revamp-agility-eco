@@ -42,7 +42,7 @@ return new class extends Migration {
             ->whereNull('deleted_at')
             ->first();
 
-        if (!$existingPermission) {
+        if (!$existingPermission && DB::table('account_levels')->where('id', 1)->exists()) {
             DB::table('user_navigations')->insert([
                 'account_level_id' => 1,
                 'navigation_id' => $navigationId,
