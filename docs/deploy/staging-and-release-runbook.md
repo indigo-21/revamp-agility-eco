@@ -43,6 +43,8 @@ Numbers match on their last 9 digits, so `+44 7700 900111`, `07700900111` and `4
 6. `git pull --ff-only origin stage`, then `php artisan migrate --force`, then `php artisan queue:restart`. Do not run `config:cache` (staging does not cache config).
 7. Check: pending migrations 0, `supervisorctl status` shows `stage-ami-queue` and `stage-ami-scheduler` RUNNING, no new errors in `storage/logs/laravel.log`, login page returns 200.
 
+If the pull fails with `Permission denied`, some files or folders in the project are owned by `root` (left over from old root pulls). A failed pull can leave half the files updated, so the site can break until it is finished. Fix: `chown apache:apache` the paths that are not owned by `apache` (everything except `vendor/` and `storage/`), check `git status`, remove only untracked leftovers that are identical to the incoming files, and pull again. Check `git status -sb` is clean before the next deploy.
+
 Supervisor programs (files in `/etc/supervisor/conf.d/`):
 
 - `stage-ami-queue`: `php artisan queue:work database --queue=job-allocation,default --tries=3 --sleep=3 --timeout=300 --verbose`
