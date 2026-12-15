@@ -2,6 +2,7 @@
 
 namespace App\DataTables;
 
+use App\DataTables\Concerns\RestrictsColumns;
 use App\Enums\FailedQuestion;
 use App\Models\Booking;
 use App\Models\Job;
@@ -17,6 +18,8 @@ use Yajra\DataTables\Services\DataTable;
 
 class ReminderExceptionsDataTable extends DataTable
 {
+    use RestrictsColumns;
+
     /**
      * Build the DataTable class.
      *
@@ -24,7 +27,7 @@ class ReminderExceptionsDataTable extends DataTable
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
-        return (new EloquentDataTable($query))
+        return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.make-bookings-actions', [
                     'job' => $job
