@@ -83,6 +83,29 @@ class JobListTest extends TestCase
         $this->assertSame(1, $this->bookingQueries(fn () => $this->csv()));
     }
 
+    public function test_jobs_without_the_aes_prefix_still_find_their_booking(): void
+    {
+        $this->makeJob(1, 'NC', ['job_number' => '0000006711-01']);
+        $this->booking('AES0000006711', 'Booked', '2026-02-05 09:00:00', 2);
+
+        $this->assertSame(['2026-02-05 09:00:00'], array_column($this->table()->json('data'), 'booked_date'));
+    }
+
+    public function test_sorting_by_booked_date_orders_jobs_by_their_newest_booked_date(): void
+    {
+        foreach (['AES0000000001' => '2026-03-01 09:00:00', 'AES0000000002' => '2026-01-01 09:00:00', 'AES0000000003' => '2026-02-01 09:00:00'] as $number => $date) {
+            $this->makeJob(1, 'NC', ['job_number' => "{$number}-01"]);
+            $this->booking($number, 'Booked', $date, 1);
+        }
+        $this->makeJob(1, 'NC', ['job_number' => 'AES0000000004-01']);
+
+        $asc = array_column($this->table(['order' => [['column' => 3, 'dir' => 'asc']]])->json('data'), 'booked_date');
+        $desc = array_column($this->table(['order' => [['column' => 3, 'dir' => 'desc']]])->json('data'), 'booked_date');
+
+        $this->assertSame(['N/A', '2026-01-01 09:00:00', '2026-02-01 09:00:00', '2026-03-01 09:00:00'], $asc);
+        $this->assertSame(['2026-03-01 09:00:00', '2026-02-01 09:00:00', '2026-01-01 09:00:00', 'N/A'], $desc);
+    }
+
     public function test_column_search_still_works(): void
     {
         $this->makeJob(1, 'NC', ['job_number' => 'AES0001-01']);

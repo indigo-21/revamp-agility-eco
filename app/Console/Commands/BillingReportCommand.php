@@ -37,13 +37,11 @@ class BillingReportCommand extends Command
                 'greg.thomas@contactone.net',
                 'amy.thomas@contactone.net',
             ])
-            ->get();
+            ->count();
 
-        $propertyInspector = User::where('user_type_id', 4)
-            ->get();
+        $propertyInspector = User::where('user_type_id', 4)->count();
 
-        $thirdParty = User::where('user_type_id', 2)
-            ->get();
+        $thirdParty = User::where('user_type_id', 2)->count();
 
         $previousMonth = now()->subMonthNoOverflow();
 
@@ -54,7 +52,7 @@ class BillingReportCommand extends Command
             })
             ->count();
 
-        $totalUsers = $users->count() + $propertyInspector->count() + $thirdParty->count();
+        $totalUsers = $users + $propertyInspector + $thirdParty;
 
         $email = 'sheila.fineberg@indigo21.com';
         // $email = 'christine.carillo@indigo21.com';
@@ -65,9 +63,9 @@ class BillingReportCommand extends Command
             '_MONTH_' => $previousMonth->format('F'),
             '_YEAR_' => $previousMonth->format('Y'),
             '_TOTAL_USERS_' => $totalUsers,
-            '_PROPERTY_INSPECTORS_' => $propertyInspector->count(),
-            '_USERS_' => $users->count(),
-            '_THIRD_PARTY_' => $thirdParty->count(),
+            '_PROPERTY_INSPECTORS_' => $propertyInspector,
+            '_USERS_' => $users,
+            '_THIRD_PARTY_' => $thirdParty,
             '_NON_COMPLIANCE_' => $nonComplianceCount,
         ];
 

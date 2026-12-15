@@ -3,7 +3,7 @@
 namespace App\DataTables;
 
 use App\DataTables\Concerns\RestrictsColumns;
-use App\Models\Booking;
+use App\Support\BookedDates;
 use App\Models\Job;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
@@ -47,19 +47,7 @@ class UpdateSurveyDataTable extends DataTable
                 return $job->propertyInspector?->user->firstname . ' ' .
                     $job->propertyInspector?->user->lastname;
             })
-            ->addColumn('booked_date', function ($job) {
-                if (empty($job->job_number) || strlen($job->job_number) < 3) {
-                    return 'N/A';
-                }
-
-                $jobGroup = substr($job->job_number, 0, strlen($job->job_number) - 3);
-
-                $booking = Booking::where('job_number', 'LIKE', "%{$jobGroup}%")
-                    ->where('booking_outcome', 'Booked')
-                    ->latest();
-
-                return $booking->exists() ? $booking->first()->booking_date : 'N/A';
-            })
+            ->addColumn('booked_date', fn ($job) => $job->latest_booked_date ?? 'N/A')
             ->addColumn('installer', function ($job) {
                 return $job->installer?->user?->firstname ?? 'N/A';
             })
@@ -137,13 +125,7 @@ class UpdateSurveyDataTable extends DataTable
                 );
             })
             ->orderColumn('booked_date', function ($query, $order) {
-                $query->orderBy(
-                    DB::table('bookings')
-                        ->selectRaw('MAX(booking_date)')
-                        ->where('booking_outcome', 'Booked')
-                        ->whereRaw("bookings.job_number LIKE CONCAT('%', SUBSTRING(jobs.job_number, 1, LENGTH(jobs.job_number) - 3), '%')"),
-                    $order
-                );
+                $query->orderBy(BookedDates::newestForOrdering(), $order);
             })
             ->orderColumn('installer', function ($query, $order) {
                 $query->orderBy(
@@ -192,7 +174,7 @@ class UpdateSurveyDataTable extends DataTable
      */
     public function query(Job $model): QueryBuilder
     {
-        $query = $model->newQuery()->firmDataOnly()->with([
+        $query = $model->newQuery()->firmDataOnly()->afterQuery(fn ($jobs) => BookedDates::attach($jobs))->with([
             'jobMeasure.measure',
             'jobStatus',
             'propertyInspector.user',

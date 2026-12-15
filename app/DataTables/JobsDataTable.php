@@ -170,13 +170,7 @@ class JobsDataTable extends DataTable
                 $query->orderBy('sent_reminder', $order);
             })
             ->orderColumn('booked_date', function ($query, $order) {
-                $query->orderBy(
-                    DB::table('bookings')
-                        ->selectRaw('MAX(booking_date)')
-                        ->where('booking_outcome', 'Booked')
-                        ->whereRaw("bookings.job_number LIKE CONCAT('%', SUBSTRING(jobs.job_number, 1, LENGTH(jobs.job_number) - 3), '%')"),
-                    $order
-                );
+                $query->orderBy(BookedDates::newestForOrdering(), $order);
             })
 
             ->setRowId('id');
