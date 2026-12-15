@@ -39,6 +39,8 @@ return [
         'key' => env('VONAGE_API_KEY'),
         'secret' => env('VONAGE_API_SECRET'),
         'from' => env('VONAGE_SMS_FROM'),
+        // Staging only: comma-separated test numbers. When set, SMS goes to these numbers only.
+        'allowed_recipients' => env('VONAGE_ALLOWED_RECIPIENTS', ''),
     ],
 
 ];

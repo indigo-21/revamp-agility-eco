@@ -30,7 +30,38 @@ class VonageSmsService
             return;
         }
 
+        if (! $this->isAllowedRecipient($to)) {
+            Log::info('SMS not sent: recipient is not on the allow-list', ['to_ending' => substr($to, -3)]);
+
+            return;
+        }
+
         $sms = new SMS($to, config('services.vonage.from'), $message);
         $this->vonage->sms()->send($sms);
+    }
+
+    /**
+     * With no allow-list (production) every number is allowed. With one (staging),
+     * numbers match on their last 9 digits, so +44 7700 900111, 07700900111 and 447700900111 are the same.
+     */
+    public function isAllowedRecipient(string $to): bool
+    {
+        $allowed = array_filter(array_map(
+            fn ($n) => $this->lastDigits($n),
+            explode(',', (string) config('services.vonage.allowed_recipients'))
+        ));
+
+        if ($allowed === []) {
+            return true;
+        }
+
+        return in_array($this->lastDigits($to), $allowed, true);
+    }
+
+    private function lastDigits(string $number): string
+    {
+        $digits = preg_replace('/\D+/', '', $number) ?? '';
+
+        return $digits === '' ? '' : substr($digits, -9);
     }
 }
