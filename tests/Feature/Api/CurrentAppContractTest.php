@@ -74,6 +74,28 @@ class CurrentAppContractTest extends TestCase
         $this->assertSame(0, $user->tokens()->count());
     }
 
+    public function test_the_columns_the_app_receives_for_jobs_and_bookings_are_unchanged(): void
+    {
+        $user = $this->makeInspector();
+        $piId = (int) DB::table('property_inspectors')->where('user_id', $user->id)->value('id');
+        $job = $this->makeJob(1, 'NC', ['property_inspector_id' => $piId, 'job_number' => 'AES0000017758-01']);
+        $this->row('bookings', [
+            'job_number' => 'AES0000017758', 'booking_outcome' => 'Booked', 'user_id' => $user->id,
+            'property_inspector_id' => $piId, 'booking_date' => now(), 'booking_notes' => '',
+        ]);
+        $auth = ['Authorization' => 'Bearer '.$user->createToken('t')->plainTextToken];
+
+        // The app creates its local table from these names; the app 2.4.0 has no booking_key.
+        foreach (['jobs', 'bookings'] as $table) {
+            $response = $this->postJson('/api/fetch-data', ['table' => $table, 'property_inspector_id' => $piId], $auth)->assertOk();
+            $body = $response->baseResponse instanceof \Symfony\Component\HttpFoundation\StreamedResponse ? $response->streamedContent() : $response->getContent();
+            $rows = json_decode($body, true);
+
+            $this->assertNotEmpty($rows, $table);
+            $this->assertArrayNotHasKey('booking_key', $rows[0], $table);
+        }
+    }
+
     public function test_a_wrong_password_gives_the_message_the_login_screen_shows(): void
     {
         $this->makeInspector(['email' => 'surveyor@example.test']);

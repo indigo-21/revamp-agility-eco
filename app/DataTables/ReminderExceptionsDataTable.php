@@ -53,11 +53,9 @@ class ReminderExceptionsDataTable extends DataTable
             ->addColumn('measures', function ($job) {
                 $measureData = "";
 
-                $relatedJobs = Job::where(
-                    'job_number',
-                    'LIKE',
-                    "%{$job->job_group}%",
-                )
+                // booking_key is indexed and narrows the rows; LIKE keeps the exact old match.
+                $relatedJobs = Job::where('booking_key', substr((string) $job->job_group, -10))
+                    ->where('job_number', 'LIKE', "%{$job->job_group}%")
                     ->whereIn('job_status_id', [25, 23])
                     ->get();
 

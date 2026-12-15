@@ -43,6 +43,9 @@ use App\Models\User;
 
 class DataSyncController extends Controller
 {
+    /** Computed by the database for server queries; never sent to phones. */
+    private const SERVER_ONLY_COLUMNS = ['booking_key'];
+
     public function fetchData(Request $request)
     {
         $modelMap = [
@@ -100,7 +103,8 @@ class DataSyncController extends Controller
         if (isset($columnsCache[$tableName])) {
             $columns = $columnsCache[$tableName];
         } else {
-            $columns = Schema::getColumnListing($tableName);
+            // Server-only columns: the app builds its own table from the names it receives.
+            $columns = array_values(array_diff(Schema::getColumnListing($tableName), self::SERVER_ONLY_COLUMNS));
             $columnsCache[$tableName] = $columns;
         }
 

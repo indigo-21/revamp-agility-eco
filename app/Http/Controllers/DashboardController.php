@@ -36,11 +36,20 @@ class DashboardController extends Controller
             }
         }
 
-        $jobBooked = Job::firmDataOnly()->where('job_status_id', 1)->count();
-        $jobPending = Job::firmDataOnly()->whereIn('job_status_id', [5, 6, 7, 8, 9, 10, 25, 22])->count();
-        $jobFailed = Job::firmDataOnly()->where('job_status_id', 16)->count();
-        $inspectionCompleted = Job::firmDataOnly()->whereIn('job_status_id', [3, 4, 16, 30, 31, 26])->count();
-        $totalJobs = Job::firmDataOnly()->count();
+        // One pass over the jobs instead of five separate COUNT queries.
+        $counts = Job::firmDataOnly()->selectRaw("
+            COUNT(*) AS total_jobs,
+            COALESCE(SUM(CASE WHEN jobs.job_status_id = 1 THEN 1 ELSE 0 END), 0) AS job_booked,
+            COALESCE(SUM(CASE WHEN jobs.job_status_id IN (5, 6, 7, 8, 9, 10, 25, 22) THEN 1 ELSE 0 END), 0) AS job_pending,
+            COALESCE(SUM(CASE WHEN jobs.job_status_id = 16 THEN 1 ELSE 0 END), 0) AS job_failed,
+            COALESCE(SUM(CASE WHEN jobs.job_status_id IN (3, 4, 16, 30, 31, 26) THEN 1 ELSE 0 END), 0) AS inspection_completed
+        ")->first();
+
+        $totalJobs = (int) $counts->total_jobs;
+        $jobBooked = (int) $counts->job_booked;
+        $jobPending = (int) $counts->job_pending;
+        $jobFailed = (int) $counts->job_failed;
+        $inspectionCompleted = (int) $counts->inspection_completed;
         $jobFailPercent = $totalJobs > 0 ? ($jobFailed / $totalJobs) * 100 : 0;
 
         // Single query to get both failed and total counts
