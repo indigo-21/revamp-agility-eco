@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use App\DataTables\Concerns\ExportsAllRows;
+use App\DataTables\Concerns\RestrictsColumns;
 use App\Models\Job;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Yajra\DataTables\Services\DataTable;
 
 class MakeBookingsDataTable extends DataTable
 {
-    use ExportsAllRows;
+    use ExportsAllRows, RestrictsColumns;
 
     protected array $measuresByGroup = [];
     protected array $latestCommentByGroup = [];
@@ -31,7 +32,7 @@ class MakeBookingsDataTable extends DataTable
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
-        return (new EloquentDataTable($query))
+        return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 if (empty($job->job_group)) {
                     return '';

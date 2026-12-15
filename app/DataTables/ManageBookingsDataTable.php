@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use App\DataTables\Concerns\ExportsAllRows;
+use App\DataTables\Concerns\RestrictsColumns;
 use App\Models\Booking;
 use App\Models\Job;
 use App\Models\PropertyInspector;
@@ -18,7 +19,7 @@ use Yajra\DataTables\Services\DataTable;
 
 class ManageBookingsDataTable extends DataTable
 {
-    use ExportsAllRows;
+    use ExportsAllRows, RestrictsColumns;
 
     /**
      * Build the DataTable class.
@@ -27,7 +28,7 @@ class ManageBookingsDataTable extends DataTable
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
-        return (new EloquentDataTable($query))
+        return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.manage-bookings-actions', [
                     'job' => $job
