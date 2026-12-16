@@ -75,12 +75,16 @@ The server `agilityeco-2026-03-10` (10.0.0.236) runs, all as `apache`:
 
 `php artisan queue:work database --queue=job-allocation,default --tries=3 --sleep=3 --timeout=300 --verbose`
 
-Clean-up plan (read `/etc/supervisord.conf` and `/etc/supervisord.d/` first, then decide):
+How it got this way (read from the server, 2026-12-16): supervisord is started by hand, there is no systemd unit, and its socket and pid files are in `/tmp`, which gets cleaned. With the socket gone `supervisorctl` cannot connect, so each deploy someone started a new `supervisord` (22 Apr, 22 Sep, 30 Oct) and the old ones kept running. The programs are defined in `/etc/supervisor/conf.d/agilityeco-queue.conf` and `agilityeco-scheduler.conf` (directory `/var/www/agilityeco.net`, user `apache`, `stopwaitsecs=3600` on the queue). The 8 Sep worker is a child of the 22 Apr supervisord. After a reboot nothing starts these processes.
 
-1. Stop all three `supervisord` processes (their children stop with them) and the orphan worker started 8 Sep.
-2. Start exactly one `supervisord -c /etc/supervisord.conf`, with one queue program (the command above) and one `schedule:work` program.
-3. Check `supervisorctl status` works, `ps` shows one worker and one scheduler, and the 3 `schedule:run` children at each minute are now 1.
-4. Do this in the release window, before the pull. After the pull, `php artisan queue:restart` so the worker loads the new code.
+Clean-up (user runs it in the release window, before the pull; each step is checked before the next):
+
+1. Stop all three supervisors. Their children stop with them (a worker finishes its current job first):
+   `kill -TERM <pid of each supervisord>` (get the pids with `ps -eo pid,args | grep '[s]upervisord'`). Check `ps -eo pid,args | grep -E '[q]ueue:work|[s]chedule:work|[s]upervisord'` prints nothing.
+2. In `/etc/supervisor/conf.d/agilityeco-queue.conf` change the command to `--queue=job-allocation,default` (rest unchanged).
+3. In `/etc/supervisord.conf` move the socket and pid out of `/tmp`: `file=/run/supervisor.sock`, `serverurl=unix:///run/supervisor.sock`, `pidfile=/run/supervisord.pid`.
+4. Start one supervisor: `/usr/local/bin/supervisord -c /etc/supervisord.conf`. Check `supervisorctl status` shows `agilityeco-queue:agilityeco-queue_00` and `agilityeco-scheduler` RUNNING, and the `ps` command above shows exactly one supervisord, one worker and one scheduler.
+5. Optional, later: a systemd unit so supervisord starts after a reboot. From now on use `supervisorctl reread && supervisorctl update` (or `restart`), never start a second supervisord.
 
 ## Production release (after the client signs off on staging)
 
