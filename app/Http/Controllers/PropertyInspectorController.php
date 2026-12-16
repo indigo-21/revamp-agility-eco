@@ -104,7 +104,6 @@ class PropertyInspectorController extends Controller
         $charging_schemes = ChargingScheme::all();
         $job_types = JobType::all();
 
-
         return view('pages.platform-configuration.property-inspector.form')
             ->with('employment_basis', $employment_basis)
             ->with('measures', $measures)
@@ -173,7 +172,7 @@ class PropertyInspectorController extends Controller
         $url = config('app.url');
 
         $propertyInspector = auth()->user()->propertyInspector;
-        $qrCode = QrCode::size(300)->generate('{"url": "' . rtrim($url, '/') . '/"}');
+        $qrCode = QrCode::size(300)->generate('{"url": "'.rtrim($url, '/').'/"}');
 
         return view('pages.property-inspector-portal.index')
             ->with('property_inspector', $propertyInspector)

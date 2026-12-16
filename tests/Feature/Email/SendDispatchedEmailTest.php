@@ -3,6 +3,7 @@
 namespace Tests\Feature\Email;
 
 use App\Enums\EmailKind;
+use App\Exceptions\EmailSendFailed;
 use App\Jobs\SendDispatchedEmail;
 use App\Models\EmailDispatch;
 use App\Models\Job;
@@ -111,7 +112,7 @@ class SendDispatchedEmailTest extends TestCase
     {
         $dispatch = $this->dispatchFor(EmailKind::ResultFailed, $this->makeJob(16), ['last_error' => 'postmark down']);
 
-        (new SendDispatchedEmail($dispatch->id))->failed(new \App\Exceptions\EmailSendFailed('Email dispatch 1 failed'));
+        (new SendDispatchedEmail($dispatch->id))->failed(new EmailSendFailed('Email dispatch 1 failed'));
 
         $this->assertSame('failed', $dispatch->refresh()->status);
         $this->assertSame('postmark down', $dispatch->last_error);

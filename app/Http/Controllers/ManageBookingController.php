@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\DataTables\ManageBookingsDataTable;
 use App\Models\Booking;
 use App\Models\Job;
-use App\Models\PropertyInspector;
 use Illuminate\Http\Request;
 
 class ManageBookingController extends Controller
@@ -14,18 +13,7 @@ class ManageBookingController extends Controller
     {
 
         return $manageBookingsDataTable->render('pages.booking.manage-booking.index');
-        // $propertyInspector = PropertyInspector::find(auth()->user()->propertyInspector?->id);
 
-        // $jobs = Job::selectRaw('*, SUBSTRING(job_number, 1, LENGTH(job_number) - 3) as job_group')
-        //     ->groupBy('job_group')
-        //     ->where('job_status_id', 1)
-        //     ->when($propertyInspector, function ($query) use ($propertyInspector) {
-        //         return $query->where('property_inspector_id', $propertyInspector->id);
-        //     })
-        //     ->get();
-
-        // return view('pages.booking.manage-booking.index')
-        //     ->with('jobs', $jobs);
     }
 
     public function edit(string $job_number)
@@ -58,10 +46,10 @@ class ManageBookingController extends Controller
             abort(404);
         }
 
-        $booking = new Booking();
+        $booking = new Booking;
 
         $booking->job_number = $job_number;
-        $booking->booking_outcome = "Rebook";
+        $booking->booking_outcome = 'Rebook';
         $booking->user_id = auth()->user()->id;
         $booking->property_inspector_id = $jobs->first()->property_inspector_id;
         $booking->booking_date = $request->booking_date;
@@ -72,7 +60,7 @@ class ManageBookingController extends Controller
         foreach ($jobs as $key => $job) {
 
             $job_data = Job::firmDataOnly()->find($job->id);
-            if (!$job_data) {
+            if (! $job_data) {
                 continue;
             }
 
@@ -95,21 +83,21 @@ class ManageBookingController extends Controller
             abort(404);
         }
 
-        $booking = new Booking();
+        $booking = new Booking;
 
         $booking->job_number = $job_number;
-        $booking->booking_outcome = "unbook";
+        $booking->booking_outcome = 'unbook';
         $booking->user_id = auth()->user()->id;
         $booking->property_inspector_id = $jobs->first()->property_inspector_id;
         $booking->booking_date = now();
-        $booking->booking_notes = "This job has been unbooked";
+        $booking->booking_notes = 'This job has been unbooked';
 
         $booking->save();
 
         foreach ($jobs as $key => $job) {
 
             $job_data = Job::firmDataOnly()->find($job->id);
-            if (!$job_data) {
+            if (! $job_data) {
                 continue;
             }
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Measure;
 use Illuminate\Http\Request;
 
@@ -14,8 +13,9 @@ class MeasureController extends Controller
     public function index()
     {
         $measures = Measure::all();
+
         return view('pages.platform-configuration.measure.index')
-            ->with("measures", $measures);
+            ->with('measures', $measures);
     }
 
     /**
@@ -25,7 +25,7 @@ class MeasureController extends Controller
     {
         $measures = Measure::all();
 
-        return view("pages.platform-configuration.measure.form")
+        return view('pages.platform-configuration.measure.form')
             ->with('measures', $measures);
     }
 
@@ -57,7 +57,7 @@ class MeasureController extends Controller
     public function edit(Measure $measure)
     {
 
-        return view("pages.platform-configuration.measure.form")
+        return view('pages.platform-configuration.measure.form')
             ->with('measure', $measure);
     }
 
@@ -82,6 +82,4 @@ class MeasureController extends Controller
         return redirect()->route('measure.index')
             ->with('success', 'Measure deleted successfully');
     }
-
-
 }

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\JobType;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class JobTypesSeeder extends Seeder
@@ -13,11 +12,11 @@ class JobTypesSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             'QAI',
             'Surveyor',
             'Assessor',
-        );
+        ];
 
         foreach ($values as $value) {
             JobType::create([

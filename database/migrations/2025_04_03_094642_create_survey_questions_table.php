@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('innovation_measure')->nullable();
             $table->integer('innovation_question_list')->nullable();
             $table->string('measure_type')->nullable();
-            $table->string('innovation_product')->nullable();    
+            $table->string('innovation_product')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

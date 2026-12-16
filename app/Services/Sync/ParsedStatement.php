@@ -16,6 +16,5 @@ final class ParsedStatement
         public readonly ?string $keyColumn = null,
         public readonly string|int|null $key = null,
         public readonly bool $openOnly = false,
-    ) {
-    }
+    ) {}
 }

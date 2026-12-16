@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\UserType;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class UserTypeSeeder extends Seeder
@@ -13,14 +12,14 @@ class UserTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             'Agility Eco',
             'Third-Party',
             'Installer',
             'Property Inspector',
             'Client',
             'TalkOne',
-        );
+        ];
 
         foreach ($values as $value) {
             UserType::create([
@@ -29,4 +28,3 @@ class UserTypeSeeder extends Seeder
         }
     }
 }
-

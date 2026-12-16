@@ -129,3 +129,16 @@ Release window: outside UK business hours, 22:00 to 06:00 UK (06:00 to 14:00 PH 
 - Do not pull in the production folder before release night: it is live at once on every web server.
 - Never push to `main` without the user's go-ahead.
 - Never paste keys or passwords into commands, tickets or chat.
+
+## Release 2: extra steps for the Phase 3 package update
+
+Do not promote Phase 3 to `stage` until Release 1 is on `main`, or it becomes part of Release 1.
+
+Production has uncommitted changes to `composer.lock` and `package-lock.json` (someone ran `composer update` on the server). Phase 3 changes both files, so **the pull will be refused** until they are set aside. In the release window:
+
+1. Before the night, read only: compare the installed versions on production (`composer show`) with our `composer.lock`, and check Composer is available there.
+2. Back up both files outside the web folder, then `git checkout -- composer.lock package-lock.json`.
+3. Pull, then run `composer install --no-dev --optimize-autoloader` straight away. `vendor/` is shared storage, so this changes the live site at once.
+4. Rebuild caches, `php artisan queue:restart`, and check login, Manage Jobs and one export.
+5. Rollback: check out the previous tag and run `composer install` again.
+

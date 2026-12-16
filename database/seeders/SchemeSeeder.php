@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Scheme;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class SchemeSeeder extends Seeder
@@ -13,7 +12,7 @@ class SchemeSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
                 'short_name' => 'LAD',
                 'long_name' => 'Green Homes Grant Local Authority Delivery Scheme',
@@ -57,7 +56,7 @@ class SchemeSeeder extends Seeder
                 'survey_question_set_id' => '5',
                 'description' => 'The Greater South East Net Zero Hub is a regional, government-funded initiative that works with local authorities and other public sector organisations and their stakeholders.',
             ],
-        );
+        ];
 
         foreach ($values as $value) {
             Scheme::create([

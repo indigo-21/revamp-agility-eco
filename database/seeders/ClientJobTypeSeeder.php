@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ClientJobType;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ClientJobTypeSeeder extends Seeder

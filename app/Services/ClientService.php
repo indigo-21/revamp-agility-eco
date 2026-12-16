@@ -20,7 +20,7 @@ class ClientService
         if ($client_id) {
             $client = Client::find($client_id);
         } else {
-            $client = new Client();
+            $client = new Client;
             $client->user_id = $user_id;
         }
 
@@ -34,7 +34,7 @@ class ClientService
         $client->postcode = $request->postcode;
 
         if ($request->is_active) {
-            if (!$client_id) {
+            if (! $client_id) {
                 $client->date_last_activated = now();
             }
         } else {
@@ -169,7 +169,7 @@ class ClientService
 
                 $clientJobType->client_id = $client->id;
                 $clientJobType->job_type_id = $jobType;
-                $clientJobType->visit_duration = $request[Str::lower($jobTypeData->type) . "_visit_duration"];
+                $clientJobType->visit_duration = $request[Str::lower($jobTypeData->type).'_visit_duration'];
 
                 $clientJobType->save();
             }

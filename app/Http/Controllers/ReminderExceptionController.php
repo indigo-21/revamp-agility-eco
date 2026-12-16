@@ -37,7 +37,7 @@ class ReminderExceptionController extends Controller
 
             $remediation->job_id = $job->id;
             $remediation->completed_job_id = $completedJob->id;
-            $remediation->comment = "28-Day Reminder Exception sent on " . now()->toDateString() . " by " . auth()->user()->firstname;
+            $remediation->comment = '28-Day Reminder Exception sent on '.now()->toDateString().' by '.auth()->user()->firstname;
             $remediation->role = 'Agent';
             $remediation->user_id = auth()->user()->id;
 
@@ -68,9 +68,9 @@ class ReminderExceptionController extends Controller
         $subject = $template->subject;
 
         $data = [
-            '_INSTALLER_NAME_' => $job->installer->user->firstname . ' ' . $job->installer->user->lastname,
+            '_INSTALLER_NAME_' => $job->installer->user->firstname.' '.$job->installer->user->lastname,
             '_CERT_NO_' => $job->cert_no,
-            '_CLIENT_' => $job->client->user->firstname . ' ' . $job->client->user->lastname,
+            '_CLIENT_' => $job->client->user->firstname.' '.$job->client->user->lastname,
             '_UMR_' => $job->jobMeasure->umr,
             '_INSPECTION_DATE_' => $job->schedule_date,
             '_NC_TYPE_' => $job->job_remediation_type,

@@ -16,7 +16,7 @@ return new class extends Migration
     public function up(): void
     {
         if (! Schema::hasColumn('jobs', 'booking_key')) {
-            DB::statement("ALTER TABLE jobs ADD COLUMN booking_key VARCHAR(10) GENERATED ALWAYS AS (RIGHT(LEFT(job_number, CHAR_LENGTH(job_number) - 3), 10)) VIRTUAL, ADD INDEX jobs_booking_key_idx (booking_key)");
+            DB::statement('ALTER TABLE jobs ADD COLUMN booking_key VARCHAR(10) GENERATED ALWAYS AS (RIGHT(LEFT(job_number, CHAR_LENGTH(job_number) - 3), 10)) VIRTUAL, ADD INDEX jobs_booking_key_idx (booking_key)');
         }
 
         if (! Schema::hasColumn('bookings', 'booking_key')) {

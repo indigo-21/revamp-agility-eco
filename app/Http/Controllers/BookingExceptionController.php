@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Job;
 use App\Support\JobListColumns;
-use Carbon\Carbon;
 use App\Support\StableDataTable;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class BookingExceptionController extends Controller

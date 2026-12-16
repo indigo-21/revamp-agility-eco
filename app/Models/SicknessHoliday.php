@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class SicknessHoliday extends Model
 {
     use SoftDeletes;
-    
+
     public function propertyInspector()
     {
         return $this->belongsTo(PropertyInspector::class);

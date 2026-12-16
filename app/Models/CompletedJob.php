@@ -8,10 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CompletedJob extends Model
 {
-
     protected $keyType = 'string';
-    public $incrementing = false;
 
+    public $incrementing = false;
 
     public function surveyQuestionSet(): BelongsTo
     {

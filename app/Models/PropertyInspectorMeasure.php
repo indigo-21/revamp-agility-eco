@@ -10,6 +10,7 @@ class PropertyInspectorMeasure extends Model
     {
         return $this->belongsTo(PropertyInspector::class);
     }
+
     public function measure()
     {
         return $this->belongsTo(Measure::class);

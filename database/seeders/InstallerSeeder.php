@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Installer;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class InstallerSeeder extends Seeder
@@ -13,7 +12,7 @@ class InstallerSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
                 'name' => 'ZZ Test Installer',
                 'email' => 'james.zarsuelo@indigo21.com',
@@ -34,7 +33,7 @@ class InstallerSeeder extends Seeder
                 'email' => 'james.zarsuelo3@indigo21.com',
                 'contact_number' => ' 141 881 9519',
             ],
-        );
+        ];
 
         foreach ($values as $value) {
             Installer::create([

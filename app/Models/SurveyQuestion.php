@@ -23,7 +23,7 @@ class SurveyQuestion extends Model
         'innovation_measure',
         'innovation_question_list',
         'measure_type',
-        'innovation_product'
-        
+        'innovation_product',
+
     ];
 }

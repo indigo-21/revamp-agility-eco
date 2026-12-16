@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Job extends Model
@@ -23,18 +23,18 @@ class Job extends Model
     {
         $user = $user ?: auth()->user();
 
-        if (!$user || !$user->relationLoaded('accountLevel') && !$user->accountLevel) {
+        if (! $user || ! $user->relationLoaded('accountLevel') && ! $user->accountLevel) {
             return $query;
         }
 
         $accountLevelName = $user->accountLevel?->name;
         $isFirmRole = in_array($accountLevelName, ['Firm Admin', 'Firm Agent'], true);
 
-        if (!$isFirmRole) {
+        if (! $isFirmRole) {
             return $query;
         }
 
-        if (!(bool) ($user->accountLevel?->firm_data_only ?? false)) {
+        if (! (bool) ($user->accountLevel?->firm_data_only ?? false)) {
             return $query;
         }
 
@@ -87,6 +87,7 @@ class Job extends Model
     {
         return $this->belongsTo(Client::class);
     }
+
     public function propertyInspector(): BelongsTo
     {
         return $this->belongsTo(PropertyInspector::class);
@@ -116,7 +117,7 @@ class Job extends Model
     public function getRelatedBookingsAttribute()
     {
         $baseJobNumber = preg_replace('/-\d+$/', '', $this->job_number);
+
         return Booking::where('job_number', $baseJobNumber)->get();
     }
-
 }

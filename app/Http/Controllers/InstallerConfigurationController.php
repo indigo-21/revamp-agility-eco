@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Installer;
 use App\Models\UserType;
 use App\Services\UserService;
@@ -17,8 +16,8 @@ class InstallerConfigurationController extends Controller
     {
         $installers = Installer::all();
 
-        return view("pages.platform-configuration.installer-configuration.index")
-            ->with("installers", $installers);
+        return view('pages.platform-configuration.installer-configuration.index')
+            ->with('installers', $installers);
     }
 
     /**
@@ -28,8 +27,8 @@ class InstallerConfigurationController extends Controller
     {
         $userType = UserType::find(3);
 
-        return view("pages.platform-configuration.installer-configuration.form")
-            ->with("userType", $userType);
+        return view('pages.platform-configuration.installer-configuration.form')
+            ->with('userType', $userType);
     }
 
     /**
@@ -42,25 +41,10 @@ class InstallerConfigurationController extends Controller
 
         $user = (new UserService)->store($request);
 
-        $installer = new Installer();
+        $installer = new Installer;
         $installer->user_id = $user->id;
         $installer->sent_available = $request->sent_available;
         $installer->save();
-
-        // $installerClients = json_decode($request->input('clientsArray'), true);
-
-        // foreach ($installerClients as $installerClient) {
-        //     $client = new InstallerClient();
-        //     $client->installer_id = $installer->id;
-        //     $client->client_id = $installerClient['suffix'];
-        //     $client->tmln = $installerClient['tmln'];
-        //     $client->save();
-        // }
-
-        // return response()->json([
-        //     'status' => 'success',
-        //     'message' => 'Data processed successfully',
-        // ]);
 
         return redirect()->route('installer-configuration.index');
     }
@@ -81,8 +65,8 @@ class InstallerConfigurationController extends Controller
         $installer = Installer::find($id);
         $userType = UserType::find(3);
 
-        return view("pages.platform-configuration.installer-configuration.form")
-            ->with("userType", $userType)
+        return view('pages.platform-configuration.installer-configuration.form')
+            ->with('userType', $userType)
             ->with('installer', $installer);
     }
 

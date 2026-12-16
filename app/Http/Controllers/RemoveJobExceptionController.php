@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Job;
 use App\Support\JobListColumns;
 use App\Support\StableDataTable;

@@ -29,16 +29,16 @@ class InstallerPortalController extends Controller
                         $subQ->whereDoesntHave('remediations')
                             // Case 2: Latest remediation is Agent or null
                             ->orWhereHas('remediations', function ($q2) {
-                            $q2->where(function ($query) {
-                                $query->where('role', 'Agent')
-                                    ->orWhereNull('role')
-                                    ->orWhere(function ($q3) {
-                                        $q3->whereIn('role', ['Installer', 'INSTALLER'])
-                                           ->where('comment', 'Agent updated the survey');
-                                    });
-                            })
-                                ->whereRaw('id = (SELECT id FROM remediations WHERE completed_job_id = completed_jobs.id ORDER BY created_at DESC LIMIT 1)');
-                        });
+                                $q2->where(function ($query) {
+                                    $query->where('role', 'Agent')
+                                        ->orWhereNull('role')
+                                        ->orWhere(function ($q3) {
+                                            $q3->whereIn('role', ['Installer', 'INSTALLER'])
+                                                ->where('comment', 'Agent updated the survey');
+                                        });
+                                })
+                                    ->whereRaw('id = (SELECT id FROM remediations WHERE completed_job_id = completed_jobs.id ORDER BY created_at DESC LIMIT 1)');
+                            });
                     });
             })
             ->get();
@@ -142,7 +142,7 @@ class InstallerPortalController extends Controller
     public function installerDashboard()
     {
         $installer = Installer::where('user_id', auth()->user()->id)->first();
-        
+
         $jobs = Job::where('job_status_id', 16)
             ->where('installer_id', $installer->id)
             ->whereHas('completedJobs', function ($q) {
@@ -152,16 +152,16 @@ class InstallerPortalController extends Controller
                         $subQ->whereDoesntHave('remediations')
                             // Case 2: Latest remediation is Agent or null
                             ->orWhereHas('remediations', function ($q2) {
-                            $q2->where(function ($query) {
-                                $query->where('role', 'Agent')
-                                    ->orWhereNull('role')
-                                    ->orWhere(function ($q3) {
-                                        $q3->whereIn('role', ['Installer', 'INSTALLER'])
-                                           ->where('comment', 'Agent updated the survey');
-                                    });
-                            })
-                                ->whereRaw('id = (SELECT id FROM remediations WHERE completed_job_id = completed_jobs.id ORDER BY created_at DESC LIMIT 1)');
-                        });
+                                $q2->where(function ($query) {
+                                    $query->where('role', 'Agent')
+                                        ->orWhereNull('role')
+                                        ->orWhere(function ($q3) {
+                                            $q3->whereIn('role', ['Installer', 'INSTALLER'])
+                                                ->where('comment', 'Agent updated the survey');
+                                        });
+                                })
+                                    ->whereRaw('id = (SELECT id FROM remediations WHERE completed_job_id = completed_jobs.id ORDER BY created_at DESC LIMIT 1)');
+                            });
                     });
             })
             ->get();

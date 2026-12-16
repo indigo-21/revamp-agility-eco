@@ -70,11 +70,8 @@ class JobService
 
             self::storeJobCustomer($request, $job->id);
             self::storeJobProperty($request, $job->id);
-            // if ($job_status != 8) {
             self::storeJobMeasure($measure, $measure_data, $job->id);
-            // }
         }
-
 
         return $request;
     }
@@ -172,45 +169,44 @@ class JobService
                 $job_number,
                 $measure_data,
                 $job_status,
-                null
+                null,
             ];
         }
         $check_customer_contact = $this->checkCustomerContactInformation($request);
         $postcode = (new PropertyInspectorJobAllocationService)->getPostcode($request->postcode);
 
-        if (!$measure_data) {
+        if (! $measure_data) {
             // return job status 8 - job data invalid measure
             $job_status = 8;
 
             // create exception for invalid measure
             self::storeException($request->cert_no, $measure['umr'], 8, $measure['measure_cat'], $measure['info']);
 
-        } else if (!$job_duplicates && !$update) {
+        } elseif (! $job_duplicates && ! $update) {
             // return job status 6 - job data invalid duplicate
             $job_status = 6;
-        } else if (!$postcode) {
+        } elseif (! $postcode) {
             // return job status 10 - job data invalid postcode
             $job_status = 10;
 
             // self::storeException($request, $measure, 10, $request->postcode);
 
-
-        } else if (!$installer_data) {
+        } elseif (! $installer_data) {
             // return job status 7 - job data invalid installer
             $job_status = 7;
 
             //   self::storeException($request, $measure, 7, $request->installer_id);
 
-        } else if ($client->clientKeyDetails->is_active == 0) {
+        } elseif ($client->clientKeyDetails->is_active == 0) {
             // return job status 18 - job data client inactive
             $job_status = 18;
-        } else if (!$scheme_data) {
+        } elseif (! $scheme_data) {
             // return job status 19 - job data invalid scheme
             $job_status = 9;
 
             // self::storeException($request, $measure, 9, $request->scheme_id);
 
-        } else if (!$check_customer_contact && !$update) {
+        } elseif (! $check_customer_contact && ! $update) {
             // return job status 11 - job data invalid contact information
             $job_status = 11;
         } else {
@@ -218,11 +214,11 @@ class JobService
         }
 
         if ($job_status == 12) {
-            $property_inspector = (new PropertyInspectorJobAllocationService())->PIAllocationProcess($request, $measure, false);
+            $property_inspector = (new PropertyInspectorJobAllocationService)->PIAllocationProcess($request, $measure, false);
 
             // return job status 22 - job data no property inspector
             // return job status 25 - job data property inspector allocated (job_unbooked)
-            $job_status = !isset($property_inspector) && $property_inspector == null ? 22 : 25;
+            $job_status = ! isset($property_inspector) && $property_inspector == null ? 22 : 25;
         }
 
         return [
@@ -232,7 +228,7 @@ class JobService
             $job_number,
             $measure_data,
             $job_status,
-            $property_inspector ?? null
+            $property_inspector ?? null,
         ];
     }
 
@@ -271,9 +267,6 @@ class JobService
         $job_number = '';
         $first_job_number = 1;
 
-        // $last_job = Job::orderBy('created_at', 'desc')
-        //     ->first();
-
         // Include trashed rows when determining the last job and duplicates to
         // avoid generating a job_number that collides with a soft-deleted record.
         $last_job = Job::withTrashed()
@@ -305,7 +298,7 @@ class JobService
             }
         }
 
-        $job_number = "{$client->client_abbrevation}{$mid_job_number}-" . str_pad($job_duplicate->count() + 1, 2, '0', STR_PAD_LEFT);
+        $job_number = "{$client->client_abbrevation}{$mid_job_number}-".str_pad($job_duplicate->count() + 1, 2, '0', STR_PAD_LEFT);
 
         return $job_number;
 
@@ -324,7 +317,7 @@ class JobService
                 && in_array(strlen($contact_primary_tel), [10, 11]);
         }
 
-        if(in_array($contact_information_1, ['1', '2', '3', '7', '8']) || $contact_information_2 === '44') {
+        if (in_array($contact_information_1, ['1', '2', '3', '7', '8']) || $contact_information_2 === '44') {
 
             if (in_array($contact_information_1, ['1', '2', '3', '7', '8'])) {
                 $contact_primary_tel = "0{$contact_primary_tel}";
@@ -338,6 +331,7 @@ class JobService
                 && in_array($contact_length, [10, 11, 12])
             ) {
                 $request->customer_primary_tel = $contact_primary_tel;
+
                 return true;
             }
         }

@@ -20,7 +20,7 @@ Route::prefix('api/jobs')->name('api.jobs.')->group(function () {
     Route::post('store-async', [JobController::class, 'storeAsynchronous'])->name('store.async');
     Route::post('estimate', [JobController::class, 'getProcessingEstimate'])->name('estimate');
     Route::post('upload', [JobController::class, 'upload'])->name('upload');
-    
+
     // Queue status API endpoints
     Route::get('queue-status', [JobController::class, 'getQueueStatus'])->name('queue-status');
     Route::post('queue-count', [JobController::class, 'setInitialQueueCount'])->name('queue-count');

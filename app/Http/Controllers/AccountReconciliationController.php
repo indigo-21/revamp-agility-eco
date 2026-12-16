@@ -21,7 +21,7 @@ class AccountReconciliationController extends Controller
 
             if ($request->invoice_status_id == 1) {
                 $jobs->where('invoice_status_id', 2);
-            } else if ($request->invoice_status_id == 2) {
+            } elseif ($request->invoice_status_id == 2) {
                 $jobs->where('invoice_status_id', 1);
             }
         }

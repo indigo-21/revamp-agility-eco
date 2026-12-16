@@ -71,11 +71,11 @@ class RemediationReinstateController extends Controller
         $job->save();
 
         foreach ($completedJobs as $completedJob) {
-            $remediation = new Remediation();
+            $remediation = new Remediation;
 
             $remediation->job_id = $job->id;
             $remediation->completed_job_id = $completedJob->id;
-            $remediation->comment = "Job reinstated for Remediation Audit following installer`s request.";
+            $remediation->comment = 'Job reinstated for Remediation Audit following installer`s request.';
             $remediation->role = 'Agent';
             $remediation->user_id = auth()->user()->id;
 

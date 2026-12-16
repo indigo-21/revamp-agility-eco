@@ -33,7 +33,7 @@ class OpenNcController extends Controller
             }
         })->whereHas('property', function ($query) use ($request) {
             if ($request->filled('outward_postcode')) {
-                $query->where('postcode', 'LIKE', $request->outward_postcode . '%');
+                $query->where('postcode', 'LIKE', $request->outward_postcode.'%');
             }
         })->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
             $query->whereBetween('created_at', [$startDate, $endDate]);
@@ -87,7 +87,7 @@ class OpenNcController extends Controller
     public function show(string $id)
     {
         $job = Job::firmDataOnly()->findOrFail($id);
-        $bookings = Booking::where('job_number', 'LIKE', "%" . Str::limit($job->job_number, 13, '') . "%")
+        $bookings = Booking::where('job_number', 'LIKE', '%'.Str::limit($job->job_number, 13, '').'%')
             ->get();
         $updateSurveys = UpdateSurvey::where('job_id', $job->id)
             ->get();

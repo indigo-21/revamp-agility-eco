@@ -11,24 +11,22 @@ use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
-use Yajra\DataTables\Html\Editor\Editor;
-use Yajra\DataTables\Html\Editor\Fields;
 use Yajra\DataTables\Services\DataTable;
-
 
 class MakeBookingsDataTable extends DataTable
 {
     use ExportsAllRows, RestrictsColumns;
 
     protected array $measuresByGroup = [];
-    protected array $latestCommentByGroup = [];
-    protected array $lastAttemptByGroup = [];
 
+    protected array $latestCommentByGroup = [];
+
+    protected array $lastAttemptByGroup = [];
 
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Job> $query Results from query() method.
+     * @param  QueryBuilder<Job>  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
@@ -39,12 +37,12 @@ class MakeBookingsDataTable extends DataTable
                 }
 
                 return view('components.make-bookings-actions', [
-                    'job' => $job
+                    'job' => $job,
                 ])->render();
             })
             ->addColumn('job_status_id', function ($job) {
-                return '<span class="right badge badge-' . ($job->job_status_color ?? 'secondary') . '">' .
-                    ($job->job_status_description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->job_status_color ?? 'secondary').'">'.
+                    ($job->job_status_description ?? 'N/A').
                     '</span>';
             })
             ->addColumn('property_inspector_id', function ($job) {
@@ -54,7 +52,7 @@ class MakeBookingsDataTable extends DataTable
                 return $job->property_postcode ?? 'N/A';
             })
             ->addColumn('address', function ($job) {
-                return trim(($job->property_house_flat_prefix ?? '') . ' ' . ($job->property_address1 ?? '')) ?: 'N/A';
+                return trim(($job->property_house_flat_prefix ?? '').' '.($job->property_address1 ?? '')) ?: 'N/A';
             })
             ->addColumn('installer', function ($job) {
                 return trim($job->installer_name ?? '') ?: 'N/A';
@@ -199,7 +197,7 @@ class MakeBookingsDataTable extends DataTable
 
     protected function getMeasuresBadges(string $jobGroup): string
     {
-        if (!array_key_exists($jobGroup, $this->measuresByGroup)) {
+        if (! array_key_exists($jobGroup, $this->measuresByGroup)) {
             $measures = DB::table('jobs as related_jobs')
                 ->leftJoin('job_measures', 'job_measures.job_id', '=', 'related_jobs.id')
                 ->leftJoin('measures', 'measures.id', '=', 'job_measures.measure_id')
@@ -212,7 +210,7 @@ class MakeBookingsDataTable extends DataTable
                 ->values();
 
             $this->measuresByGroup[$jobGroup] = $measures
-                ->map(fn ($measure) => '<span class="badge badge-info">' . e($measure) . '</span>')
+                ->map(fn ($measure) => '<span class="badge badge-info">'.e($measure).'</span>')
                 ->implode(' ');
         }
 
@@ -221,7 +219,7 @@ class MakeBookingsDataTable extends DataTable
 
     protected function getLatestComment(string $jobGroup): string
     {
-        if (!array_key_exists($jobGroup, $this->latestCommentByGroup)) {
+        if (! array_key_exists($jobGroup, $this->latestCommentByGroup)) {
             $this->latestCommentByGroup[$jobGroup] = DB::table('bookings')
                 ->where('job_number', $jobGroup)
                 ->orderByDesc('created_at')
@@ -233,7 +231,7 @@ class MakeBookingsDataTable extends DataTable
 
     protected function getLastAttempt(string $jobGroup): string
     {
-        if (!array_key_exists($jobGroup, $this->lastAttemptByGroup)) {
+        if (! array_key_exists($jobGroup, $this->lastAttemptByGroup)) {
             $this->lastAttemptByGroup[$jobGroup] = DB::table('bookings')
                 ->where('job_number', $jobGroup)
                 ->where('booking_outcome', 'Attempt Made')
@@ -258,7 +256,6 @@ class MakeBookingsDataTable extends DataTable
             ->addTableClass('table table-bordered table-striped text-center')
             ->parameters([
                 'scrollX' => true, // Enable horizontal scrolling if needed
-                // 'responsive' => true,
                 'autoWidth' => true,
                 'lengthMenu' => [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 'pageLength' => 10,
@@ -267,8 +264,6 @@ class MakeBookingsDataTable extends DataTable
                 Button::make('csv')
                     ->text('CSV')
                     ->action($this->exportAllAction('csv')),
-                // Button::make('reset'),
-                // Button::make('reload')
             ]);
     }
 
@@ -306,6 +301,6 @@ class MakeBookingsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'MakeBookings_' . date('YmdHis');
+        return 'MakeBookings_'.date('YmdHis');
     }
 }

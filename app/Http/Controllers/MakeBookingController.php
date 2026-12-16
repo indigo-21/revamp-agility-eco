@@ -59,7 +59,7 @@ class MakeBookingController extends Controller
         $booking = new Booking;
 
         $booking->job_number = $job_number;
-        $booking->booking_outcome = "Booked";
+        $booking->booking_outcome = 'Booked';
         $booking->user_id = auth()->user()->id;
         $booking->property_inspector_id = $jobs->first()->property_inspector_id;
         $booking->booking_date = $request->booking_date;
@@ -70,7 +70,7 @@ class MakeBookingController extends Controller
         foreach ($jobs as $key => $job) {
 
             $job_data = Job::firmDataOnly()->find($job->id);
-            if (!$job_data) {
+            if (! $job_data) {
                 continue;
             }
 
@@ -116,13 +116,13 @@ class MakeBookingController extends Controller
         $property_inspector_old = PropertyInspector::find($jobs->first()->property_inspector_id);
         $property_inspector_new = PropertyInspector::find($request->property_inspector_id);
 
-        $property_inspector_old_name = $property_inspector_old->user->firstname . ' ' . $property_inspector_old->user->lastname;
-        $property_inspector_new_name = $property_inspector_new->user->firstname . ' ' . $property_inspector_new->user->lastname;
+        $property_inspector_old_name = $property_inspector_old->user->firstname.' '.$property_inspector_old->user->lastname;
+        $property_inspector_new_name = $property_inspector_new->user->firstname.' '.$property_inspector_new->user->lastname;
 
         $booking = new Booking;
 
         $booking->job_number = $job_number;
-        $booking->booking_outcome = "PI Changed";
+        $booking->booking_outcome = 'PI Changed';
         $booking->user_id = auth()->user()->id;
         $booking->property_inspector_id = $request->property_inspector_id;
         $booking->booking_date = now();
@@ -132,7 +132,7 @@ class MakeBookingController extends Controller
 
         foreach ($jobs as $key => $job) {
             $job_data = Job::firmDataOnly()->find($job->id);
-            if (!$job_data) {
+            if (! $job_data) {
                 continue;
             }
             $job_data->property_inspector_id = $request->property_inspector_id;
@@ -173,7 +173,7 @@ class MakeBookingController extends Controller
         foreach ($jobs as $key => $job) {
 
             $job_data = Job::firmDataOnly()->find($job->id);
-            if (!$job_data) {
+            if (! $job_data) {
                 continue;
             }
 
@@ -199,7 +199,7 @@ class MakeBookingController extends Controller
         $booking = new Booking;
 
         $booking->job_number = $request->job_number;
-        $booking->booking_outcome = "Attempt Made";
+        $booking->booking_outcome = 'Attempt Made';
         $booking->user_id = auth()->user()->id;
         $booking->property_inspector_id = $jobs->first()->property_inspector_id;
         $booking->booking_date = now();
@@ -210,7 +210,7 @@ class MakeBookingController extends Controller
         foreach ($jobs as $key => $job) {
 
             $job_data = Job::firmDataOnly()->find($job->id);
-            if (!$job_data) {
+            if (! $job_data) {
                 continue;
             }
 
@@ -222,7 +222,6 @@ class MakeBookingController extends Controller
                 $job_data->job_status_id = 29; // Fail Max Attempts
                 $job_data->save();
 
-
                 return redirect()->route('make-booking.index')
                     ->with('success', 'Max attempts reached.');
             }
@@ -230,7 +229,6 @@ class MakeBookingController extends Controller
             $job_data->max_attempts = $job->max_attempts + 1;
             $job_data->last_update = now();
             $job_data->save();
-
 
         }
 
@@ -256,13 +254,12 @@ class MakeBookingController extends Controller
                 return [
                     'title' => $item->job_number,
                     'start' => $item->booking_date,
-                    'backgroundColor' => "#f56954",
-                    'borderColor' => "#f56954",
+                    'backgroundColor' => '#f56954',
+                    'borderColor' => '#f56954',
                     'allDay' => true,
                 ];
             });
 
         return response()->json($jobs);
     }
-
 }

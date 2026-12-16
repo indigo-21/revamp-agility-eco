@@ -14,7 +14,6 @@ class SurveyQuestionSet extends Model
         'id',
         'question_revision',
         'question_set',
-        'question_set_file'
+        'question_set_file',
     ];
-
 }

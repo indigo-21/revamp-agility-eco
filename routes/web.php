@@ -1,51 +1,42 @@
 <?php
 
 use App\Http\Controllers\AccountReconciliationController;
+use App\Http\Controllers\BookingExceptionController;
+use App\Http\Controllers\ClientConfigurationController;
 use App\Http\Controllers\CompletedJobController;
 use App\Http\Controllers\CompletedJobPhotoController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataValidationExceptionController;
+use App\Http\Controllers\DocumentExceptionController;
 use App\Http\Controllers\EmailTemplateController;
+use App\Http\Controllers\InstallerConfigurationController;
 use App\Http\Controllers\InstallerPortalController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\JobEntryExceptionController;
 use App\Http\Controllers\MakeBookingController;
 use App\Http\Controllers\ManageBookingController;
 use App\Http\Controllers\MeasureController;
+use App\Http\Controllers\NavigationAuditLogController;
 use App\Http\Controllers\OpenNcController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PropertyInspectorController;
+use App\Http\Controllers\PropertyInspectorExceptionController;
 use App\Http\Controllers\RemediationController;
 use App\Http\Controllers\RemediationReinstateController;
 use App\Http\Controllers\RemediationReviewController;
 use App\Http\Controllers\ReminderExceptionController;
+use App\Http\Controllers\RemoveJobExceptionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RestoreMaxAttemptController;
+// EXECEPTION CONTROLLER
 use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\SicknessHolidayController;
+use App\Http\Controllers\SurveyQuestionSetController;
 use App\Http\Controllers\UpdateSurveyController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PropertyInspectorController;
-use App\Http\Controllers\ClientConfigurationController;
-use App\Http\Controllers\SurveyQuestionSetController;
-use App\Http\Controllers\InstallerConfigurationController;
-use App\Http\Controllers\NavigationAuditLogController;
-use App\Models\Navigation;
-use App\Models\UserNavigation;
-
-// EXECEPTION CONTROLLER
-use App\Http\Controllers\JobEntryExceptionController;
-use App\Http\Controllers\PropertyInspectorExceptionController;
-use App\Http\Controllers\DataValidationExceptionController;
-use App\Http\Controllers\DocumentExceptionController;
-use App\Http\Controllers\BookingExceptionController;
-use App\Http\Controllers\RemoveJobExceptionController;
 use App\Http\Controllers\UserProfileConfigurationController;
 use App\Services\PostLoginRedirectService;
-
-
-
-// Route::get('/dashboard', function () {
-//     return view('dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', function () {
@@ -70,7 +61,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('navigation.access:job')->group(function () {
         Route::resource('job', JobController::class);
         Route::patch('job/{id}/closeJob', [JobController::class, 'closeJob']);
-        // Route::get('getQueueJobs', [JobController::class, 'getQueueJobs']);
     });
 
     // Job CSV export: allow users with view permission on Job screen
@@ -103,7 +93,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('navigation-audit-log.index')
         ->middleware('navigation.access:navigation-audit-log');
 
-
     // REMEDIATION
     Route::resource('remediation-review', RemediationReviewController::class)
         ->middleware('navigation.access:remediation-review');
@@ -115,14 +104,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('reminder-exception', ReminderExceptionController::class)
         ->middleware('navigation.access:reminder-exception');
 
-
     // INSTALLER PORTAL
     Route::resource('installer-portal', InstallerPortalController::class)
         ->middleware('navigation.access:installer-portal');
     Route::get('installer-dashboard', [InstallerPortalController::class, 'installerDashboard'])
         ->name('installer-dashboard.index')
         ->middleware('navigation.access:installer-dashboard');
-
 
     // UPDATE SURVEY
     Route::middleware('navigation.access:make-booking')->group(function () {
@@ -143,7 +130,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // REMEDIATION
     Route::post('/store-remediation', [RemediationController::class, 'storeRemediation'])
         ->middleware('navigation.access:installer-portal|remediation-review');
-
 
     // EXECEPTIONS
     Route::resource('job-entry-exception', JobEntryExceptionController::class)
@@ -234,7 +220,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('client-configuration/validateEmail', [ClientConfigurationController::class, 'validateEmail'])->name('validateEmail')
         ->middleware('navigation.access:client-configuration');
 
-
     // Property Inspector Portal
     Route::get('pi-dashboard', [PropertyInspectorController::class, 'piDashboard'])
         ->name('pi-dashboard.index')
@@ -256,4 +241,4 @@ Route::get('/privacy-policy', function () {
 
 Route::get('/ping', fn () => 'OK');
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

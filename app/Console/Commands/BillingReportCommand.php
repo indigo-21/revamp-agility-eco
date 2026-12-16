@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Job;
-use Illuminate\Console\Command;
 use App\Models\User;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
 class BillingReportCommand extends Command
@@ -55,8 +55,7 @@ class BillingReportCommand extends Command
         $totalUsers = $users + $propertyInspector + $thirdParty;
 
         $email = 'sheila.fineberg@indigo21.com';
-        // $email = 'christine.carillo@indigo21.com';
-        $subject = 'AMI Charges for ' . $previousMonth->format('F Y');
+        $subject = 'AMI Charges for '.$previousMonth->format('F Y');
         $bcc = ['james.zarsuelo@indigo21.com', 'christine.carillo@indigo21.com'];
 
         $data = [

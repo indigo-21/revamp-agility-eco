@@ -10,7 +10,6 @@ use App\Models\MessageTemplate;
 use App\Models\Remediation;
 use App\Models\RemediationFile;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 
 class RemediationService
 {
@@ -31,23 +30,18 @@ class RemediationService
         $maximumAppeals = $job->client->clientSlaMetric->maximum_number_appeals;
         $message = '';
 
-        // return response()->json([
-        //     'maximumRemediation' => (int) $maximumRemediation,
-        //     'completedJob' => $completedJob->remediation,
-        // ]);
-
         if ($request->remediationType) {
             switch ($request->remediationType) {
                 case 'rejectRemediation':
 
                     if ((int) $maximumRemediation <= (int) $completedJob->remediation + 1) {
-                        $completedJob->pass_fail = "Fail NC Remediation";
-                        $message = "Agent updated the survey question as Reject Remediation. This Question will be marked as Fail NC Remediation. Maximum remediation attempts reached.";
+                        $completedJob->pass_fail = 'Fail NC Remediation';
+                        $message = 'Agent updated the survey question as Reject Remediation. This Question will be marked as Fail NC Remediation. Maximum remediation attempts reached.';
                     } else {
-                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === "cat1" ?
+                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === 'cat1' ?
                             FailedQuestion::Cat1ResubmitRemediation->value :
                             FailedQuestion::NCResubmitRemediation->value;
-                        $message = "Agent updated the survey question as Reject Remediation. Please resubmit the remediation for review.";
+                        $message = 'Agent updated the survey question as Reject Remediation. Please resubmit the remediation for review.';
                     }
 
                     $completedJob->remediation += 1;
@@ -57,7 +51,6 @@ class RemediationService
                     // send email
 
                     $emailTemplates = MessageTemplate::where('data_id', 2)
-                        // ->where('is_active', 1)
                         ->where('type', 'email')
                         ->where('uphold_type', 'remediation')
                         ->where('is_active', 1)
@@ -67,13 +60,13 @@ class RemediationService
                 case 'rejectAppeal':
 
                     if ((int) $maximumAppeals <= (int) $completedJob->appeal + 1) {
-                        $completedJob->pass_fail = "Fail NC Appeal";
-                        $message = "Agent updated the survey question as Reject Appeal. This Question will be marked as Fail NC Appeal. Maximum appeal attempts reached.";
+                        $completedJob->pass_fail = 'Fail NC Appeal';
+                        $message = 'Agent updated the survey question as Reject Appeal. This Question will be marked as Fail NC Appeal. Maximum appeal attempts reached.';
                     } else {
-                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === "cat1" ?
+                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === 'cat1' ?
                             FailedQuestion::Cat1ResubmitAppeal->value :
                             FailedQuestion::NCResubmitAppeal->value;
-                        $message = "Agent updated the survey question as Reject Appeal. Please resubmit the appeal for review.";
+                        $message = 'Agent updated the survey question as Reject Appeal. Please resubmit the appeal for review.';
                     }
 
                     $completedJob->appeal += 1;
@@ -83,7 +76,6 @@ class RemediationService
                     // send email
 
                     $emailTemplates = MessageTemplate::where('data_id', 2)
-                        // ->where('is_active', 1)
                         ->where('type', 'email')
                         ->where('uphold_type', 'appeal')
                         ->where('is_active', 1)
@@ -93,7 +85,7 @@ class RemediationService
                 case 'passRemediation':
 
                     $completedJob->pass_fail = PassedQuestion::PassRemediation->value;
-                    $message = "Agent updated the survey question as Pass Remediation. This Question will be marked as Pass Remediation Overturned.";
+                    $message = 'Agent updated the survey question as Pass Remediation. This Question will be marked as Pass Remediation Overturned.';
                     $completedJob->remediation += 1;
                     $completedJob->save();
 
@@ -103,7 +95,7 @@ class RemediationService
                 case 'passAppeal':
 
                     $completedJob->pass_fail = PassedQuestion::PassAppeal->value;
-                    $message = "Agent updated the survey question as Pass Appeal. This Question will be marked as Pass Appeal Overturned.";
+                    $message = 'Agent updated the survey question as Pass Appeal. This Question will be marked as Pass Appeal Overturned.';
                     $completedJob->appeal += 1;
                     $completedJob->save();
 
@@ -113,13 +105,13 @@ class RemediationService
                 case 'revisitRemediation':
 
                     if ((int) $maximumRemediation <= (int) $completedJob->remediation + 1) {
-                        $completedJob->pass_fail = "Fail NC Remediation";
-                        $message = "Agent updated the survey question as Revisit Remediation. This Question will be marked as Fail NC Appeal. Maximum appeal attempts reached.";
+                        $completedJob->pass_fail = 'Fail NC Remediation';
+                        $message = 'Agent updated the survey question as Revisit Remediation. This Question will be marked as Fail NC Appeal. Maximum appeal attempts reached.';
                     } else {
-                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === "cat1" ?
+                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === 'cat1' ?
                             PassedQuestion::Cat1ReinspectRemediation->value :
                             PassedQuestion::NCReinspectRemediation->value;
-                        $message = "Agent updated the survey question as Revisit Remediation. Please resubmit the remediation for review.";
+                        $message = 'Agent updated the survey question as Revisit Remediation. Please resubmit the remediation for review.';
                     }
 
                     $completedJob->remediation += 1;
@@ -133,13 +125,13 @@ class RemediationService
                 case 'revisitAppeal':
 
                     if ((int) $maximumAppeals <= (int) $completedJob->appeal + 1) {
-                        $completedJob->pass_fail = "Fail NC Appeal";
-                        $message = "Agent updated the survey question as Revisit Appeal. This Question will be marked as Fail NC Appeal. Maximum appeal attempts reached.";
+                        $completedJob->pass_fail = 'Fail NC Appeal';
+                        $message = 'Agent updated the survey question as Revisit Appeal. This Question will be marked as Fail NC Appeal. Maximum appeal attempts reached.';
                     } else {
-                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === "cat1" ?
+                        $completedJob->pass_fail = Str::lower($completedJob->surveyQuestion->nc_severity) === 'cat1' ?
                             PassedQuestion::Cat1ReinspectAppeal->value :
                             PassedQuestion::NCReinspectAppeal;
-                        $message = "Agent updated the survey question as Revisit Appeal. Please resubmit the appeal for review.";
+                        $message = 'Agent updated the survey question as Revisit Appeal. Please resubmit the appeal for review.';
                     }
 
                     $completedJob->appeal += 1;
@@ -204,7 +196,7 @@ class RemediationService
                 $filename = $file->getClientOriginalName();
                 $file->storeAs('remediation_files', $filename, 'public');
 
-                $remediationFile = new RemediationFile();
+                $remediationFile = new RemediationFile;
 
                 $remediationFile->remediation_id = $remediation->id;
                 $remediationFile->filename = $filename;
@@ -222,9 +214,9 @@ class RemediationService
         $appUrl = config('app.url');
 
         $data = [
-            '_INSTALLER_NAME_' => $job->installer->user->firstname . ' ' . $job->installer->user->lastname,
+            '_INSTALLER_NAME_' => $job->installer->user->firstname.' '.$job->installer->user->lastname,
             '_CERT_NO_' => $job->cert_no,
-            '_CLIENT_' => $job->client->user->firstname . ' ' . $job->client->user->lastname,
+            '_CLIENT_' => $job->client->user->firstname.' '.$job->client->user->lastname,
             '_UMR_' => $job->jobMeasure->umr,
             '_INSPECTION_DATE_' => $job->schedule_date,
             '_NC_TYPE_' => $job->job_remediation_type,

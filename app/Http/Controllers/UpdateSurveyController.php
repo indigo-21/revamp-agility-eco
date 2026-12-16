@@ -6,7 +6,9 @@ use App\DataTables\UpdateSurveyDataTable;
 use App\Models\Booking;
 use App\Models\CompletedJob;
 use App\Models\Job;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Enumerable;
 
 class UpdateSurveyController extends Controller
 {
@@ -15,11 +17,6 @@ class UpdateSurveyController extends Controller
      */
     public function index(UpdateSurveyDataTable $updateSurveyDataTable)
     {
-        // $jobs = Job::whereIn('job_status_id', [3, 16, 26])
-        //     ->get();
-
-        // return view('pages.update-survey.index')
-        //     ->with('jobs', $jobs);
 
         return $updateSurveyDataTable->render('pages.update-survey.index');
 
@@ -28,9 +25,7 @@ class UpdateSurveyController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-    }
+    public function create() {}
 
     /**
      * Store a newly created resource in storage.
@@ -86,7 +81,7 @@ class UpdateSurveyController extends Controller
     {
         set_time_limit(0);
 
-        $query = $updateSurveyDataTable->query(new Job())
+        $query = $updateSurveyDataTable->query(new Job)
             ->with([
                 'jobMeasure.measure',
                 'jobStatus',
@@ -108,7 +103,7 @@ class UpdateSurveyController extends Controller
             $query = $dataTable->getFilteredQuery();
         }
 
-        $filename = 'UpdateSurvey_' . now()->format('YmdHis') . '.csv';
+        $filename = 'UpdateSurvey_'.now()->format('YmdHis').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $handle = fopen('php://output', 'w');
@@ -131,10 +126,10 @@ class UpdateSurveyController extends Controller
 
             $writeRows = function ($jobs) use ($handle) {
                 foreach ($jobs as $job) {
-                    $propertyInspector = trim(($job->propertyInspector?->user?->firstname ?? '') . ' ' . ($job->propertyInspector?->user?->lastname ?? ''));
+                    $propertyInspector = trim(($job->propertyInspector?->user?->firstname ?? '').' '.($job->propertyInspector?->user?->lastname ?? ''));
                     $propertyInspector = $propertyInspector !== '' ? $propertyInspector : 'N/A';
 
-                    $installer = trim(($job->installer?->user?->firstname ?? '') . ' ' . ($job->installer?->user?->lastname ?? ''));
+                    $installer = trim(($job->installer?->user?->firstname ?? '').' '.($job->installer?->user?->lastname ?? ''));
                     $installer = $installer !== '' ? $installer : 'N/A';
 
                     $bookingDate = 'N/A';
@@ -162,27 +157,29 @@ class UpdateSurveyController extends Controller
                         $bookingDate,
                         $job->completedJobs->first()?->created_at ?? 'N/A',
                         $installer,
-                        ($job->property?->house_flat_prefix ?? '') . ' ' . ($job->property?->address1 ?? '') . ' ' . ($job->property?->address2 ?? '') . ' ' . ($job->property?->address3 ?? '') ?? 'N/A',
+                        ($job->property?->house_flat_prefix ?? '').' '.($job->property?->address1 ?? '').' '.($job->property?->address2 ?? '').' '.($job->property?->address3 ?? '') ?? 'N/A',
                         $job->property?->postcode ?? 'N/A',
                     ]);
                 }
             };
 
-            if ($query instanceof \Illuminate\Support\Enumerable) {
+            if ($query instanceof Enumerable) {
                 $writeRows(collect($query)->sortBy('id'));
                 fclose($handle);
+
                 return;
             }
 
-            if ($query instanceof \Illuminate\Database\Eloquent\Builder || $query instanceof \Illuminate\Database\Query\Builder) {
+            if ($query instanceof Builder || $query instanceof \Illuminate\Database\Query\Builder) {
                 $query->orderBy('id')->chunk(1000, function ($jobs) use ($writeRows) {
                     $writeRows($jobs);
                 });
                 fclose($handle);
+
                 return;
             }
 
-            $jobs = $query instanceof \Illuminate\Support\Enumerable
+            $jobs = $query instanceof Enumerable
                 ? collect($query)
                 : (is_array($query) ? collect($query) : collect());
 

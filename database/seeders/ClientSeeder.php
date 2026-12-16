@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Client;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ClientSeeder extends Seeder
@@ -13,7 +12,7 @@ class ClientSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
                 'tla' => 'AES',
                 'name' => 'Agility Eco',
@@ -66,7 +65,7 @@ class ClientSeeder extends Seeder
                 'max_appeal' => '2',
                 'sla_job_deadline' => '60',
             ],
-        );
+        ];
 
         foreach ($values as $value) {
             Client::create([

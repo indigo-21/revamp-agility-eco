@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\Support\BuildsDomain;
 use Tests\TestCase;
 
@@ -59,7 +60,7 @@ class CurrentAppContractTest extends TestCase
         // fetchDataAPI(): one request per table, each must be answered with a JSON list.
         foreach (self::APP_TABLES as $table) {
             $response = $this->postJson('/api/fetch-data', ['table' => $table, 'property_inspector_id' => $piId], $auth)->assertOk();
-            $body = $response->baseResponse instanceof \Symfony\Component\HttpFoundation\StreamedResponse ? $response->streamedContent() : $response->getContent();
+            $body = $response->baseResponse instanceof StreamedResponse ? $response->streamedContent() : $response->getContent();
             $this->assertIsArray(json_decode($body, true), "fetch-data {$table}");
         }
 
@@ -88,7 +89,7 @@ class CurrentAppContractTest extends TestCase
         // The app creates its local table from these names; the app 2.4.0 has no booking_key.
         foreach (['jobs', 'bookings'] as $table) {
             $response = $this->postJson('/api/fetch-data', ['table' => $table, 'property_inspector_id' => $piId], $auth)->assertOk();
-            $body = $response->baseResponse instanceof \Symfony\Component\HttpFoundation\StreamedResponse ? $response->streamedContent() : $response->getContent();
+            $body = $response->baseResponse instanceof StreamedResponse ? $response->streamedContent() : $response->getContent();
             $rows = json_decode($body, true);
 
             $this->assertNotEmpty($rows, $table);

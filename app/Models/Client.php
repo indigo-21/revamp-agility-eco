@@ -83,7 +83,4 @@ class Client extends Model
 
         return $result_data->get();
     }
-
-
-
 }

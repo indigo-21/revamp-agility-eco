@@ -6,9 +6,9 @@ use App\Models\Navigation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,8 +29,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         // Force HTTPS in production or when FORCE_HTTPS is true
-        if (config('app.env') === 'production' || 
-            config('app.force_https') || 
+        if (config('app.env') === 'production' ||
+            config('app.force_https') ||
             request()->isSecure()) {
             URL::forceScheme('https');
         }
@@ -52,17 +52,17 @@ class AppServiceProvider extends ServiceProvider
                     $q->where('account_level_id', $user->accountLevel->id)
                         ->where('permission', '>', 0);
                 })->with([
-                            'userNavigations' => function ($q) use ($user) {
-                                $q->where('account_level_id', $user->accountLevel->id)
-                                    ->where('permission', '>', 0);
-                            }
-                        ])->get();
+                    'userNavigations' => function ($q) use ($user) {
+                        $q->where('account_level_id', $user->accountLevel->id)
+                            ->where('permission', '>', 0);
+                    },
+                ])->get();
 
                 // Include dropdown parents for any permitted child so menus render correctly
                 // even if the parent itself doesn't have a permission row.
                 $parentIds = $allowedNavigations
                     ->pluck('parent_id')
-                    ->filter(fn ($v) => !empty($v) && (int) $v > 0)
+                    ->filter(fn ($v) => ! empty($v) && (int) $v > 0)
                     ->map(fn ($v) => (int) $v)
                     ->unique()
                     ->values();
@@ -83,7 +83,7 @@ class AppServiceProvider extends ServiceProvider
                     ->first()
                     ?->userNavigations
                     ->first()
-                        ?->permission ?? 0;
+                    ?->permission ?? 0;
 
                 $data = [
                     'navigations' => $navigations,

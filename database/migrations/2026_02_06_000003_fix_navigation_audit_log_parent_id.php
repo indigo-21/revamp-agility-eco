@@ -3,14 +3,15 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      */
     public function up(): void
     {
         $audit = DB::table('navigations')->where('link', 'navigation-audit-log')->first();
-        if (!$audit) {
+        if (! $audit) {
             return;
         }
 
@@ -18,7 +19,7 @@ return new class extends Migration {
             ->where('name', 'Platform Configuration')
             ->first();
 
-        if (!$platformConfig) {
+        if (! $platformConfig) {
             return;
         }
 
@@ -37,7 +38,7 @@ return new class extends Migration {
     {
         // Best-effort: detach from parent.
         $audit = DB::table('navigations')->where('link', 'navigation-audit-log')->first();
-        if (!$audit) {
+        if (! $audit) {
             return;
         }
 

@@ -4,9 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CompletedJob;
 use App\Models\Job;
-use App\Models\JobMeasure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -20,30 +18,30 @@ class DashboardController extends Controller
         $endDate = null;
         $startDate2 = null;
         $endDate2 = null;
-        if ($request->has('job_date_range') && !empty($request->job_date_range)) {
+        if ($request->has('job_date_range') && ! empty($request->job_date_range)) {
             $dateRange = explode(' - ', $request->job_date_range);
             if (count($dateRange) == 2) {
-                $startDate = $dateRange[0] . ' 00:00:00';
-                $endDate = $dateRange[1] . ' 23:59:59';
+                $startDate = $dateRange[0].' 00:00:00';
+                $endDate = $dateRange[1].' 23:59:59';
             }
         }
 
-        if ($request->has('job_date_range2') && !empty($request->job_date_range2)) {
+        if ($request->has('job_date_range2') && ! empty($request->job_date_range2)) {
             $dateRange2 = explode(' - ', $request->job_date_range2);
             if (count($dateRange2) == 2) {
-                $startDate2 = $dateRange2[0] . ' 00:00:00';
-                $endDate2 = $dateRange2[1] . ' 23:59:59';
+                $startDate2 = $dateRange2[0].' 00:00:00';
+                $endDate2 = $dateRange2[1].' 23:59:59';
             }
         }
 
         // One pass over the jobs instead of five separate COUNT queries.
-        $counts = Job::firmDataOnly()->selectRaw("
+        $counts = Job::firmDataOnly()->selectRaw('
             COUNT(*) AS total_jobs,
             COALESCE(SUM(CASE WHEN jobs.job_status_id = 1 THEN 1 ELSE 0 END), 0) AS job_booked,
             COALESCE(SUM(CASE WHEN jobs.job_status_id IN (5, 6, 7, 8, 9, 10, 25, 22) THEN 1 ELSE 0 END), 0) AS job_pending,
             COALESCE(SUM(CASE WHEN jobs.job_status_id = 16 THEN 1 ELSE 0 END), 0) AS job_failed,
             COALESCE(SUM(CASE WHEN jobs.job_status_id IN (3, 4, 16, 30, 31, 26) THEN 1 ELSE 0 END), 0) AS inspection_completed
-        ")->first();
+        ')->first();
 
         $totalJobs = (int) $counts->total_jobs;
         $jobBooked = (int) $counts->job_booked;
@@ -76,9 +74,6 @@ class DashboardController extends Controller
             })
             ->groupBy('jobs.installer_id', 'job_measures.measure_id', 'jobs.scheme_id')
             ->havingRaw('SUM(CASE WHEN jobs.job_status_id = 16 THEN 1 ELSE 0 END) > 0')
-            // ->when(request()->has('installer_id'), function ($query) {
-            //     return $query->where('jobs.installer_id', request('installer_id'));
-            // })
             ->get()
             ->map(function ($item) {
                 return [
@@ -87,7 +82,7 @@ class DashboardController extends Controller
                     'scheme_name' => $item->scheme_name,
                     'total_jobs' => $item->total_jobs,
                     'failed_jobs' => $item->failed_jobs,
-                    'nc_rate' => $item->nc_rate
+                    'nc_rate' => $item->nc_rate,
                 ];
             });
 

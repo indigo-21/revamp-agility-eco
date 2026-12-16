@@ -17,16 +17,16 @@ class NavigationAuditLogsDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<NavigationAuditLog> $query
+     * @param  QueryBuilder<NavigationAuditLog>  $query
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('user', function (NavigationAuditLog $log) {
-                $name = trim(($log->user?->firstname ?? '') . ' ' . ($log->user?->lastname ?? ''));
+                $name = trim(($log->user?->firstname ?? '').' '.($log->user?->lastname ?? ''));
                 $email = $log->user?->email;
 
-                return trim(($name ?: 'N/A') . ($email ? " ({$email})" : ''));
+                return trim(($name ?: 'N/A').($email ? " ({$email})" : ''));
             })
             ->addColumn('profile', function (NavigationAuditLog $log) {
                 return $log->accountLevel?->name
@@ -123,6 +123,6 @@ class NavigationAuditLogsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'NavigationAuditLogs_' . date('YmdHis');
+        return 'NavigationAuditLogs_'.date('YmdHis');
     }
 }

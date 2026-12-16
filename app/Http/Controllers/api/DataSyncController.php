@@ -2,44 +2,45 @@
 
 namespace App\Http\Controllers\api;
 
-use App\Models\CompletedJob;
-use App\Models\CompletedJobPhoto;
-use App\Models\QueuedSms;
-use App\Models\TempSyncLogs;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Controller;
+use App\Models\AccountLevel;
+use App\Models\Booking;
+use App\Models\ChargingScheme;
+use App\Models\Client;
 use App\Models\ClientInstaller;
+use App\Models\ClientJobType;
 use App\Models\ClientKeyDetail;
 use App\Models\ClientMeasure;
 use App\Models\ClientSlaMetric;
+use App\Models\ClientType;
+use App\Models\CompletedJob;
+use App\Models\CompletedJobPhoto;
 use App\Models\Customer;
 use App\Models\Installer;
 use App\Models\Job;
 use App\Models\JobMeasure;
+use App\Models\JobStatus;
+use App\Models\JobType;
+use App\Models\Measure;
+use App\Models\OutwardPostcode;
 use App\Models\Property;
 use App\Models\PropertyInspector;
 use App\Models\PropertyInspectorJobType;
 use App\Models\PropertyInspectorMeasure;
 use App\Models\PropertyInspectorPostcode;
 use App\Models\PropertyInspectorQualification;
-use App\Models\UserType;
-use App\Models\AccountLevel;
-use App\Models\Booking;
-use App\Models\ChargingScheme;
-use App\Models\Client;
-use App\Models\ClientJobType;
-use App\Models\ClientType;
-use App\Models\JobStatus;
-use App\Models\JobType;
-use App\Models\Measure;
-use App\Models\OutwardPostcode;
+use App\Models\QueuedSms;
 use App\Models\Scheme;
 use App\Models\SurveyQuestion;
 use App\Models\SurveyQuestionSet;
+use App\Models\TempSyncLogs;
 use App\Models\User;
+use App\Models\UserType;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 class DataSyncController extends Controller
 {
@@ -84,7 +85,7 @@ class DataSyncController extends Controller
             'queued_sms' => QueuedSms::class,
         ];
 
-        if (!array_key_exists($request->table, $modelMap)) {
+        if (! array_key_exists($request->table, $modelMap)) {
             throw ValidationException::withMessages([
                 'table' => ['The table you are trying to access does not exist.'],
             ]);
@@ -184,7 +185,7 @@ class DataSyncController extends Controller
         // return only rows updated after that timestamp.
         if ($lastSyncedAt && Schema::hasColumn($tableName, 'updated_at')) {
             try {
-                $parsed = \Carbon\Carbon::parse($lastSyncedAt);
+                $parsed = Carbon::parse($lastSyncedAt);
                 $query->where('updated_at', '>', $parsed);
             } catch (\Exception $e) {
                 // If parsing fails, ignore delta filter and return full set (caller should ensure format)
@@ -206,7 +207,7 @@ class DataSyncController extends Controller
                 return $this->redact($tableName, collect($columns)->mapWithKeys(function ($col) use ($item) {
                     $value = $item->$col;
 
-                    if ($value instanceof \Carbon\Carbon) {
+                    if ($value instanceof Carbon) {
                         $value = $value->format('Y-m-d H:i:s');
                     }
 
@@ -227,7 +228,7 @@ class DataSyncController extends Controller
                 $row = [];
                 foreach ($columns as $col) {
                     $value = $item->$col;
-                    if ($value instanceof \Carbon\Carbon) {
+                    if ($value instanceof Carbon) {
                         $value = $value->format('Y-m-d H:i:s');
                     }
                     $row[$col] = $value;
@@ -243,14 +244,7 @@ class DataSyncController extends Controller
             echo ']';
         }, 200, ['Content-Type' => 'application/json']);
 
-        // $model = $modelMap[$request->table];
-
-        // $data = $model::all();
-
-        // return response()->json($data);
     }
-
-
 
     /**
      * Secrets never leave the server. Keys stay present because installed app

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Job;
 use App\Models\PropertyInspector;
 use Illuminate\Http\Request;
@@ -48,7 +47,7 @@ class PropertyInspectorExceptionController extends Controller
             $job_data->job_status_id = 25; // Job Booked Not Uploaded
             $job_data->last_update = now();
             $job_data->property_inspector_id = $propertyInspector->id;
-            
+
             $job_data->save();
         }
 

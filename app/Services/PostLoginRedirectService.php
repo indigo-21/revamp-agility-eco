@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\Navigation;
-use App\Models\UserNavigation;
 use App\Models\User;
+use App\Models\UserNavigation;
 use Illuminate\Support\Facades\Route;
 
 class PostLoginRedirectService
@@ -12,7 +12,7 @@ class PostLoginRedirectService
     public function permissionForLink(User $user, string $link): int
     {
         $navigationId = Navigation::where('link', $link)->value('id');
-        if (!$navigationId) {
+        if (! $navigationId) {
             return 0;
         }
 
@@ -51,7 +51,7 @@ class PostLoginRedirectService
             ->orderBy('id')
             ->value('link');
 
-        if (!$firstAccessibleLink) {
+        if (! $firstAccessibleLink) {
             return null;
         }
 
@@ -71,7 +71,7 @@ class PostLoginRedirectService
     private function routeNameForLink(string $link): ?string
     {
         // Most navigations map to resource index routes, e.g. "job" -> "job.index".
-        $indexRouteName = $link . '.index';
+        $indexRouteName = $link.'.index';
         if (Route::has($indexRouteName)) {
             return $indexRouteName;
         }

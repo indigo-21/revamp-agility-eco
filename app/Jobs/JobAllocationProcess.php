@@ -3,10 +3,10 @@
 namespace App\Jobs;
 
 use App\Services\JobService;
+use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class JobAllocationProcess implements ShouldQueue
 {
@@ -60,9 +60,9 @@ class JobAllocationProcess implements ShouldQueue
     /**
      * Create a new job instance.
      *
-     * @param object $requestData The request data
-     * @param string $operation The operation type (store or update)
-     * @param array|null $measureData Optional measure data for update operations
+     * @param  object  $requestData  The request data
+     * @param  string  $operation  The operation type (store or update)
+     * @param  array|null  $measureData  Optional measure data for update operations
      */
 
     /**
@@ -84,25 +84,25 @@ class JobAllocationProcess implements ShouldQueue
     public function handle(): void
     {
         try {
-            $jobService = new JobService();
+            $jobService = new JobService;
 
             Log::info("JobAllocationProcess: Starting {$this->operation} operation", [
                 'operation' => $this->operation,
                 'cert_no' => $this->requestData->cert_no ?? 'N/A',
-                'measures_count' => count($this->requestData->measures ?? [])
+                'measures_count' => count($this->requestData->measures ?? []),
             ]);
 
             $result = $jobService->store($this->requestData);
-            Log::info("JobAllocationProcess: Store operation completed successfully", [
-                'cert_no' => $result->cert_no ?? 'N/A'
+            Log::info('JobAllocationProcess: Store operation completed successfully', [
+                'cert_no' => $result->cert_no ?? 'N/A',
             ]);
 
         } catch (Exception $e) {
-            Log::error("JobAllocationProcess: Operation failed", [
+            Log::error('JobAllocationProcess: Operation failed', [
                 'operation' => $this->operation,
                 'error' => $e->getMessage(),
                 'cert_no' => $this->requestData->cert_no ?? 'N/A',
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             // Re-throw the exception to trigger job failure and potential retry

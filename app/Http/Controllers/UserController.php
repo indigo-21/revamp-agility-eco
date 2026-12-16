@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AccountLevel;
 use App\Models\User;
 use App\Models\UserType;
-use App\Services\MailService;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -17,9 +16,6 @@ class UserController extends Controller
      */
     public function index()
     {
-        // You can modify this to include trashed users if needed:
-        // $users = User::withTrashed()->get(); // Include soft deleted
-        // $users = User::onlyTrashed()->get(); // Only soft deleted
         $users = User::all(); // Only active users
 
         return view('pages.platform-configuration.user-configuration.index')
@@ -50,7 +46,6 @@ class UserController extends Controller
             'firstname' => 'required|string|max:255',
             'lastname' => 'nullable|string|max:255',
             'email' => 'required|email|unique:users,email,NULL,id,deleted_at,NULL',
-            // 'password' => 'required|string|min:8|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/',
             'mobile' => 'required|string|max:20',
             'landline' => 'nullable|string|max:20',
             'organisation' => 'required|string|max:255',
@@ -79,10 +74,6 @@ class UserController extends Controller
     public function edit(string $id)
     {
         $user = User::findOrFail($id);
-        // $accountLevels = AccountLevel::whereNotIn('id', [4, 5, 6, 7, 8])
-        //     ->get();
-        // $userTypes = UserType::whereIn('id', [1, 2])
-        //     ->get();
 
         $accountLevels = AccountLevel::all();
         $userTypes = UserType::all();
@@ -109,8 +100,7 @@ class UserController extends Controller
         $validatedData = $request->validate([
             'firstname' => 'required|string|max:255',
             'lastname' => 'nullable|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $id . ',id,deleted_at,NULL',
-            // 'password' => 'nullable|string|min:8|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/',
+            'email' => 'required|email|unique:users,email,'.$id.',id,deleted_at,NULL',
             'mobile' => 'required|string|max:20',
             'landline' => 'nullable|string|max:20',
             'organisation' => 'required|string|max:255',
@@ -132,17 +122,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        // Load related data count for confirmation message
-        // $relatedCount = 0;
-        // $relatedCount += $user->client ? 1 : 0;
-        // $relatedCount += $user->propertyInspector ? 1 : 0;
-        // $relatedCount += $user->installer ? 1 : 0;
-
         $user->delete(); // This will trigger the model events to cascade soft delete
-
-        // $message = $relatedCount > 0 
-        //     ? "User and {$relatedCount} related record(s) deleted successfully."
-        //     : 'User deleted successfully.';
 
         return redirect()->route('user-configuration.index')
             ->with('success', 'User deleted successfully.');
@@ -179,6 +159,7 @@ class UserController extends Controller
         $status = Password::sendResetLink(
             $user->email ? ['email' => $user->email] : []
         );
+
         return $status == Password::RESET_LINK_SENT
             ? response()->json(['status' => $status])
             : response()->json(['error' => __($status)], 400);

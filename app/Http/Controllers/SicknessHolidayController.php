@@ -53,7 +53,7 @@ class SicknessHolidayController extends Controller
         $subject = $emailTemplates->subject;
 
         $data = [
-            '_PI_NAME_' => $propertyInspector->firstname . ' ' . $propertyInspector->lastname,
+            '_PI_NAME_' => $propertyInspector->firstname.' '.$propertyInspector->lastname,
             '_START_DATE_' => $sicknessHoliday->start_date,
             '_END_DATE_' => $sicknessHoliday->end_date,
             '_REASON_' => $sicknessHoliday->reason,

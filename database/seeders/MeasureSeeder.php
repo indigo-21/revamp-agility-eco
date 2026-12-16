@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Measure;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class MeasureSeeder extends Seeder
@@ -13,9 +12,9 @@ class MeasureSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
-                'measure_cat' => 'ASHP', 
+                'measure_cat' => 'ASHP',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Air Source Heat Pump not installed as per MCS Standards MIS 3005, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -23,7 +22,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'BB', 
+                'measure_cat' => 'BB',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -31,7 +30,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'BIOM', 
+                'measure_cat' => 'BIOM',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Biomass system not installed as per MCS Standards MIS 3004, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -39,7 +38,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'BOILER', 
+                'measure_cat' => 'BOILER',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -47,7 +46,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'BR', 
+                'measure_cat' => 'BR',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -55,7 +54,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'COMP', 
+                'measure_cat' => 'COMP',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Heating Controls',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -63,7 +62,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'CWI', 
+                'measure_cat' => 'CWI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Cavity Wall Insulation',
                 'cert_remediation_advice' => 'Cavity wall insulation not installed as per PAS2030 Annex B1, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -71,7 +70,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'DG', 
+                'measure_cat' => 'DG',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Window Glazing',
                 'cert_remediation_advice' => 'Energy efficient glazing, doors and /or replacement units not installed as per PAS2030 Annex B3, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16. ',
@@ -79,7 +78,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'DP', 
+                'measure_cat' => 'DP',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Draught Proofing',
                 'cert_remediation_advice' => 'Draught proofing not installed as per PAS2030 Annex B2, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -87,7 +86,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'ESH', 
+                'measure_cat' => 'ESH',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Storage Heaters',
                 'cert_remediation_advice' => 'Electric storage heaters not installed as per PAS2030 Annex D1, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -95,7 +94,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'ESHR', 
+                'measure_cat' => 'ESHR',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Storage Heaters',
                 'cert_remediation_advice' => 'Electric storage heaters not installed as per PAS2030 Annex D1, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -103,7 +102,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'EWI', 
+                'measure_cat' => 'EWI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for External Wall Insulation',
                 'cert_remediation_advice' => 'External wall insulation not installed as per PAS2030 Annex B4, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -111,7 +110,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'FCH', 
+                'measure_cat' => 'FCH',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -119,7 +118,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'FRI', 
+                'measure_cat' => 'FRI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Flat Roof Insulation',
                 'cert_remediation_advice' => 'Flat roof insulation not installed as per PAS2030 Annex B5, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -127,7 +126,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'FTCH', 
+                'measure_cat' => 'FTCH',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -135,7 +134,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'GSHP', 
+                'measure_cat' => 'GSHP',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Ground Source Heat Pump not installed as per MCS Standards MIS 3005, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -143,7 +142,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'H_CONT', 
+                'measure_cat' => 'H_CONT',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Heating Controls',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -151,7 +150,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'HC', 
+                'measure_cat' => 'HC',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Heating Controls',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -159,7 +158,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'HHP', 
+                'measure_cat' => 'HHP',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), MIS 3005, Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -167,7 +166,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'HPED', 
+                'measure_cat' => 'HPED',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Draught Proofing',
                 'cert_remediation_advice' => 'Energy efficient glazing, doors and /or replacement units not installed as per PAS2030 Annex B3, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16. ',
@@ -175,15 +174,15 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'HWI', 
+                'measure_cat' => 'HWI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for External Wall Insulation ATMA Competence for Internal Wall Insulation',
                 'cert_remediation_advice' => 'External wall insulation not installed as per PAS2030 Annex B4, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16 and/or Internal wall insulation not installed as per PAS2030 Annex B8, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16 and BEIS Guide to Best Practice Retrofit Internal Wall Insulation.',
                 'measure_min_qual' => 'N/A',
-            'measure_duration' => '15',
+                'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'IWI', 
+                'measure_cat' => 'IWI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Internal Wall Insulation',
                 'cert_remediation_advice' => 'Internal wall insulation not installed as per PAS2030 Annex B8, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16 and BEIS Guide to Best Practice Retrofit Internal Wall Insulation.',
@@ -191,7 +190,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'LI', 
+                'measure_cat' => 'LI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Loft Insulation',
                 'cert_remediation_advice' => 'Loft insulation not installed as per PAS2030 Annex B9, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16 and General Requirements and Guidance for the Installation of Loft Insulation.',
@@ -199,7 +198,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'NB', 
+                'measure_cat' => 'NB',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Gas, LPG or Oil Heating measure not installed as per appropriate PAS2030 Annex (C1 or C2), Manufactureâ€™s instructions, Gas Safe, OFTEC and Electrical Wiring Regulations, documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -207,7 +206,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'NESH', 
+                'measure_cat' => 'NESH',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Storage Heaters',
                 'cert_remediation_advice' => 'Electric storage heaters not installed as per PAS2030 Annex D1, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -215,15 +214,15 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'PHI', 
+                'measure_cat' => 'PHI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for External Wall Insulation ATMA Competence for Underfloor Insulation ATMA Compet',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
                 'measure_min_qual' => 'N/A',
-            'measure_duration' => '15',
+                'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'PRI', 
+                'measure_cat' => 'PRI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Loft Insulation',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -231,7 +230,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'PWI', 
+                'measure_cat' => 'PWI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Cavity Wall Insulation',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -239,7 +238,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'RIRI', 
+                'measure_cat' => 'RIRI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Room in Roof Insulation',
                 'cert_remediation_advice' => 'Room in roof insulation not installed as per PAS2030 Annex B12, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16.',
@@ -247,7 +246,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'S_PV', 
+                'measure_cat' => 'S_PV',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Solar PV',
                 'cert_remediation_advice' => 'Solar PV not installed as per MCS Standards MIS 3002, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -255,7 +254,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'S_THERM', 
+                'measure_cat' => 'S_THERM',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Solar Thermal not installed as per MCS Standards MIS 3001, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -263,7 +262,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'SMT', 
+                'measure_cat' => 'SMT',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Heating Controls',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -271,7 +270,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'SP', 
+                'measure_cat' => 'SP',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Solar PV',
                 'cert_remediation_advice' => 'Solar PV not installed as per MCS Standards MIS 3002, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -279,7 +278,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'ST', 
+                'measure_cat' => 'ST',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Boilers',
                 'cert_remediation_advice' => 'Solar Thermal not installed as per MCS Standards MIS 3001, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
@@ -287,7 +286,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'TRV', 
+                'measure_cat' => 'TRV',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Heating Controls',
                 'cert_remediation_advice' => 'Refer to Retrofit coordinator or scheme provider',
@@ -295,7 +294,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'UFI', 
+                'measure_cat' => 'UFI',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Underfloor Insulation',
                 'cert_remediation_advice' => 'Floor insulation not installed as per PAS2030 Annex B6, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16 and BEIS Guide to Best Practice Retrofit Floor Insulation â€“ Suspended Timber Floors.',
@@ -303,7 +302,7 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'WG', 
+                'measure_cat' => 'WG',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Window Glazing',
                 'cert_remediation_advice' => 'Energy efficient glazing, doors and /or replacement units not installed as per PAS2030 Annex B3, system or product supplier guidance (where provided), documents referenced in PAS2030 Section 10 and PAS2035 Section 16. ',
@@ -311,14 +310,14 @@ class MeasureSeeder extends Seeder
                 'measure_duration' => '15',
             ],
             [
-                'measure_cat' => 'SPV', 
+                'measure_cat' => 'SPV',
                 'cert_required' => '0',
                 'cert_description' => 'ATMA Competence for Solar PV',
                 'cert_remediation_advice' => 'Solar PV not installed as per MCS Standards MIS 3002, Manufactures Instructions, Electrical Wiring Regulations and relevant British Standards.',
                 'measure_min_qual' => 'N/A',
                 'measure_duration' => '15',
             ],
-        );
+        ];
 
         foreach ($values as $value) {
             Measure::create([

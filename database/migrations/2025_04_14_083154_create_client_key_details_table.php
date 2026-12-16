@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('client_key_details', function (Blueprint $table) {
             $table->id();
             $table->foreignId('client_id')->constrained()->onDelete('cascade');
-            $table->boolean("is_active")->nullable()->default(true);
+            $table->boolean('is_active')->nullable()->default(true);
             $table->boolean('can_job_outcome_appealed')->nullable()->default(true);
             $table->foreignId('charging_scheme_id')->constrained()->onDelete('cascade');
             $table->bigInteger('payment_terms')->nullable();
