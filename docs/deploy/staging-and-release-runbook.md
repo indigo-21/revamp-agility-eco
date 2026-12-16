@@ -62,6 +62,26 @@ Queue table is `queue_jobs`, failed jobs table is `queue_failed_jobs`.
 - The production folder has local changes that are not in git: `composer.lock` (about 2,200 lines differ from the repo, so someone ran a Composer update on the server), `package-lock.json` (1 line), the file mode of `storage/logs/.gitignore`, two stray files whose names start with `)` and `=`, and 136 files owned by `root`. Our commits do not touch these three files, so a pull does not conflict. A later release that changes `composer.lock` will conflict: handle it then.
 - The git remote is HTTPS and `apache` has no credentials on the SFTP instance. Pulls run as `root` in an interactive shell, which leaves `root`-owned files behind. Fix the ownership after every pull (step 5).
 
+### Production queue and scheduler (read from the live process list, 2026-12-16)
+
+The server `agilityeco-2026-03-10` (10.0.0.236) runs, all as `apache`:
+
+- **Three `supervisord` processes** (started 22 Apr, 22 Sep and 30 Oct), none reachable by `supervisorctl` (`/tmp/supervisor.sock` is missing).
+- **Three `schedule:work` processes** (one under each supervisord). Every scheduled command runs up to three times a minute. This is a cause of the duplicate SMS and emails.
+- **Three queue workers** (8 Sep with no supervisord above it, 22 Sep, 30 Oct), all started with `--queue=job-allocation` only.
+- Cron has only the system `0hourly` entry.
+
+**Release 1 needs a worker change.** `SendDispatchedEmail` is queued on the `default` queue. The production workers do not read `default`, so after the release emails would be queued and never sent. Before the pull, the production worker command must be:
+
+`php artisan queue:work database --queue=job-allocation,default --tries=3 --sleep=3 --timeout=300 --verbose`
+
+Clean-up plan (read `/etc/supervisord.conf` and `/etc/supervisord.d/` first, then decide):
+
+1. Stop all three `supervisord` processes (their children stop with them) and the orphan worker started 8 Sep.
+2. Start exactly one `supervisord -c /etc/supervisord.conf`, with one queue program (the command above) and one `schedule:work` program.
+3. Check `supervisorctl status` works, `ps` shows one worker and one scheduler, and the 3 `schedule:run` children at each minute are now 1.
+4. Do this in the release window, before the pull. After the pull, `php artisan queue:restart` so the worker loads the new code.
+
 ## Production release (after the client signs off on staging)
 
 Release window: outside UK business hours, 22:00 to 06:00 UK (06:00 to 14:00 PH time). The user runs production commands; do not run anything on production without their go-ahead.
@@ -72,6 +92,7 @@ Release window: outside UK business hours, 22:00 to 06:00 UK (06:00 to 14:00 PH 
 2. Merge `stage` into `main` through a pull request (no direct push). Tests must pass on the merge result. Check `main` contains production's old `main` (`git merge-base --is-ancestor <old main hash> origin/main`).
 3. Push the rollback tag: `git push origin prod-before-release-1` (with the user's go-ahead).
 4. Take an RDS snapshot of the production database (user, in the AWS console).
+   Fix the queue and scheduler processes first (see "Production queue and scheduler").
 5. Save the local changes for the record: `git -c safe.directory=$PWD diff > /root/prod-local-changes-<date>.diff` (outside the web folder).
 
 **Release**
