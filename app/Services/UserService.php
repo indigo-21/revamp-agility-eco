@@ -3,9 +3,8 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Password;
-use Mail;
+use Illuminate\Support\Str;
 
 class UserService
 {
@@ -17,7 +16,7 @@ class UserService
         if ($user_id) {
             $user = User::find($user_id);
         } else {
-            $user = new User();
+            $user = new User;
             $user->fill(['password' => $randomPassword]);
         }
 
@@ -44,13 +43,13 @@ class UserService
 
         $user->save();
 
-        if (!$user_id) {
+        if (! $user_id) {
             $appName = config('app.name');
             $appUrl = config('app.url');
             $subject = "Welcome to $appName – Your Account Details";
 
             $token = Password::createToken($user);
-            $resetUrl = "{$appUrl}/reset-password/{$token}?email=" . urlencode($user->email);
+            $resetUrl = "{$appUrl}/reset-password/{$token}?email=".urlencode($user->email);
 
             $data = [
                 '_APP_NAME_' => $appName,

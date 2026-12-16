@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Hash;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -14,7 +13,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
                 'firstname' => 'James',
                 'lastname' => 'Zarsuelo',
@@ -41,7 +40,7 @@ class UserSeeder extends Seeder
                 'email_verified_at' => date('Y-m-d H:i:s'),
                 'password' => Hash::make('password'),
             ],
-        );
+        ];
 
         foreach ($values as $value) {
             User::create([

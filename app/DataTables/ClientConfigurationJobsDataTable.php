@@ -18,14 +18,14 @@ class ClientConfigurationJobsDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Job> $query
+     * @param  QueryBuilder<Job>  $query
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('status', function (Job $job) {
-                return '<span class="right badge badge-' . ($job->jobStatus?->color_scheme ?? 'secondary') . '">' .
-                    ($job->jobStatus?->description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->jobStatus?->color_scheme ?? 'secondary').'">'.
+                    ($job->jobStatus?->description ?? 'N/A').
                     '</span>';
             })
             ->addColumn('umr', function (Job $job) {
@@ -38,7 +38,7 @@ class ClientConfigurationJobsDataTable extends DataTable
                 $firstname = $job->installer?->user?->firstname;
                 $lastname = $job->installer?->user?->lastname;
 
-                return trim(($firstname ?? '') . ' ' . ($lastname ?? '')) ?: ($job->installer?->user?->firstname ?? 'N/A');
+                return trim(($firstname ?? '').' '.($lastname ?? '')) ?: ($job->installer?->user?->firstname ?? 'N/A');
             })
             ->editColumn('deadline', function (Job $job) {
                 return $job->deadline ?? 'N/A';
@@ -169,6 +169,6 @@ class ClientConfigurationJobsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'ClientJobs_' . date('YmdHis');
+        return 'ClientJobs_'.date('YmdHis');
     }
 }

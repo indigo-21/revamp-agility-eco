@@ -14,7 +14,7 @@ class StoreImage
             $extension = $request->file($inputFile)->getClientOriginalExtension();
             $unique = Str::uuid()->toString();
 
-            $imageName = $firstName . $lastName . $storagePath . $unique . '.' . $extension;
+            $imageName = $firstName.$lastName.$storagePath.$unique.'.'.$extension;
             $request->file($inputFile)->storeAs($storagePath, $imageName, 'public');
 
             return $imageName;

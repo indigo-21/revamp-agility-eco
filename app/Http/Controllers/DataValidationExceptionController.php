@@ -3,12 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\AllocationBusy;
-use App\Http\Controllers\Controller;
 use App\Models\Exception as DataException;
 use App\Models\Installer;
 use App\Models\Job;
 use App\Models\JobMeasure;
-use App\Models\Measure;
 use App\Models\Scheme;
 use App\Services\JobService;
 use Illuminate\Http\Request;
@@ -42,7 +40,7 @@ class DataValidationExceptionController extends Controller
     {
         $jobNumbers = $request->input('jobNumbers');
 
-        if (!is_array($jobNumbers) || count($jobNumbers) === 0) {
+        if (! is_array($jobNumbers) || count($jobNumbers) === 0) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Please select at least one job to reimport.',
@@ -55,8 +53,9 @@ class DataValidationExceptionController extends Controller
             foreach ($jobNumbers as $jobNumber) {
                 $job = Job::where('job_number', $jobNumber)->first();
 
-                if (!$job) {
+                if (! $job) {
                     $missingJobs[] = $jobNumber;
+
                     continue;
                 }
 
@@ -69,13 +68,12 @@ class DataValidationExceptionController extends Controller
                     })
                     ->get();
 
-
                 foreach ($exceptions as $key => $dataException) {
 
                     if ($job->job_status_id == $dataException->job_status_id) {
                         switch ($dataException->job_status_id) {
                             case 8:
-                                $measure_cat = ["measure_cat" => $dataException->value];
+                                $measure_cat = ['measure_cat' => $dataException->value];
                                 $getMeasure = (new JobService)->getMeasure($measure_cat);
 
                                 if ($getMeasure) {
@@ -83,7 +81,7 @@ class DataValidationExceptionController extends Controller
                                     $measure_data = JobMeasure::where('umr', $dataException->umr)
                                         ->first();
 
-                                    if (!$measure_data) {
+                                    if (! $measure_data) {
                                         break;
                                     }
 
@@ -92,7 +90,7 @@ class DataValidationExceptionController extends Controller
                                     $measure_data->save();
 
                                     $measure = [
-                                        "measure_cat" => $getMeasure->measure_cat,
+                                        'measure_cat' => $getMeasure->measure_cat,
                                         'umr' => $measure_data->umr,
                                         'info' => $measure_data->info,
                                     ];
@@ -111,12 +109,12 @@ class DataValidationExceptionController extends Controller
                                     })->first();
 
                                 if ($installer) {
-                                    if (!$job->jobMeasure?->measure) {
+                                    if (! $job->jobMeasure?->measure) {
                                         break;
                                     }
 
                                     $measure = [
-                                        "measure_cat" => $job->jobMeasure->measure->measure_cat,
+                                        'measure_cat' => $job->jobMeasure->measure->measure_cat,
                                         'umr' => $job->jobMeasure->umr,
                                         'info' => $job->jobMeasure->info,
                                     ];
@@ -132,16 +130,15 @@ class DataValidationExceptionController extends Controller
                                 $scheme_data = Scheme::where('short_name', $dataException->value)->first();
 
                                 if ($scheme_data) {
-                                    if (!$job->jobMeasure?->measure) {
+                                    if (! $job->jobMeasure?->measure) {
                                         break;
                                     }
 
                                     $measure = [
-                                        "measure_cat" => $job->jobMeasure->measure->measure_cat,
+                                        'measure_cat' => $job->jobMeasure->measure->measure_cat,
                                         'umr' => $job->jobMeasure->umr,
                                         'info' => $job->jobMeasure->info,
                                     ];
-
 
                                     $job->scheme_id = $scheme_data?->id;
 
@@ -149,11 +146,10 @@ class DataValidationExceptionController extends Controller
                                     DataException::where('id', $dataException->id)->delete();
                                 }
 
-
                                 break;
 
                             default:
-                                # code...
+                                // code...
                                 break;
                         }
                     }
@@ -163,10 +159,9 @@ class DataValidationExceptionController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 423);
         }
 
-
         $message = 'Data validation exceptions processed successfully.';
         if (count($missingJobs) > 0) {
-            $message .= ' Missing jobs: ' . implode(', ', array_slice($missingJobs, 0, 10));
+            $message .= ' Missing jobs: '.implode(', ', array_slice($missingJobs, 0, 10));
             if (count($missingJobs) > 10) {
                 $message .= '...';
             }

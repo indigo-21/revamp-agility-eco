@@ -13,8 +13,6 @@ use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
-use Yajra\DataTables\Html\Editor\Editor;
-use Yajra\DataTables\Html\Editor\Fields;
 use Yajra\DataTables\Services\DataTable;
 
 class ManageBookingsDataTable extends DataTable
@@ -24,35 +22,35 @@ class ManageBookingsDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Job> $query Results from query() method.
+     * @param  QueryBuilder<Job>  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.manage-bookings-actions', [
-                    'job' => $job
+                    'job' => $job,
                 ])->render();
             })
             ->addColumn('job_status_id', function ($job) {
-                return '<span class="right badge badge-' . ($job->jobStatus->color_scheme ?? 'secondary') . '">' .
-                    ($job->jobStatus->description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->jobStatus->color_scheme ?? 'secondary').'">'.
+                    ($job->jobStatus->description ?? 'N/A').
                     '</span>';
             })
             ->addColumn('property_inspector_id', function ($job) {
-                return $job->propertyInspector->user->firstname . ' ' . $job->propertyInspector->user->lastname;
+                return $job->propertyInspector->user->firstname.' '.$job->propertyInspector->user->lastname;
             })
             ->addColumn('postcode', function ($job) {
                 return $job->property?->postcode ?? 'N/A';
             })
             ->addColumn('address', function ($job) {
-                return ($job->property?->house_flat_prefix ?? '') . ' ' . ($job->property?->address1 ?? '');
+                return ($job->property?->house_flat_prefix ?? '').' '.($job->property?->address1 ?? '');
             })
             ->addColumn('installer', function ($job) {
                 return $job->installer->user->firstname ?? 'N/A';
             })
             ->addColumn('measures', function ($job) {
-                $measureData = "";
+                $measureData = '';
 
                 // Compute job_group from job_number
                 $jobGroup = substr($job->job_number, 0, strlen($job->job_number) - 3);
@@ -66,7 +64,7 @@ class ManageBookingsDataTable extends DataTable
                     ->get();
 
                 foreach ($relatedJobs as $relatedJob) {
-                    $measureData .= '<span class="badge badge-info">' . $relatedJob->jobMeasure?->measure?->measure_cat . '</span>';
+                    $measureData .= '<span class="badge badge-info">'.$relatedJob->jobMeasure?->measure?->measure_cat.'</span>';
                 }
 
                 return $measureData ?? 'N/A';
@@ -160,7 +158,7 @@ class ManageBookingsDataTable extends DataTable
                 );
             })
             ->filterColumn('job_group', function ($query, $keyword) {
-                $query->whereRaw("SUBSTRING(job_number, 1, LENGTH(job_number) - 3) LIKE ?", ["%$keyword%"]);
+                $query->whereRaw('SUBSTRING(job_number, 1, LENGTH(job_number) - 3) LIKE ?', ["%$keyword%"]);
             })
             ->rawColumns(['action', 'job_status_id', 'measures'])
             ->setRowId('id');
@@ -181,7 +179,7 @@ class ManageBookingsDataTable extends DataTable
             'jobMeasure.measure',
             'property',
             'installer.user',
-            'customer'
+            'customer',
         ])->selectRaw('*, SUBSTRING(job_number, 1, LENGTH(job_number) - 3) as job_group')
             ->groupBy('job_group')
             ->where('job_status_id', 1)
@@ -203,7 +201,7 @@ class ManageBookingsDataTable extends DataTable
             ->minifiedAjax()
             ->orderBy(1)
             ->selectStyleSingle()
-                        ->dom('Blfrtip')
+            ->dom('Blfrtip')
             ->addTableClass('table table-bordered table-striped text-center')
             ->parameters([
                 'scrollX' => true, // Enable horizontal scrolling if needed
@@ -249,6 +247,6 @@ class ManageBookingsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'ManageBookings_' . date('YmdHis');
+        return 'ManageBookings_'.date('YmdHis');
     }
 }

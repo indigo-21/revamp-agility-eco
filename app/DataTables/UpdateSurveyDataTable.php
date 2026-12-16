@@ -3,16 +3,14 @@
 namespace App\DataTables;
 
 use App\DataTables\Concerns\RestrictsColumns;
-use App\Support\BookedDates;
 use App\Models\Job;
+use App\Support\BookedDates;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
-use Yajra\DataTables\Html\Editor\Editor;
-use Yajra\DataTables\Html\Editor\Fields;
 use Yajra\DataTables\Services\DataTable;
 
 class UpdateSurveyDataTable extends DataTable
@@ -22,14 +20,14 @@ class UpdateSurveyDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Job> $query Results from query() method.
+     * @param  QueryBuilder<Job>  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.update-survey-actions', [
-                    'job' => $job
+                    'job' => $job,
                 ])->render();
             })
             ->addColumn('measure', function ($job) {
@@ -39,12 +37,12 @@ class UpdateSurveyDataTable extends DataTable
                 return $job->jobMeasure?->umr ?? 'N/A';
             })
             ->addColumn('job_status_id', function ($job) {
-                return '<span class="right badge badge-' . ($job->jobStatus->color_scheme ?? 'secondary') . '">' .
-                    ($job->jobStatus->description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->jobStatus->color_scheme ?? 'secondary').'">'.
+                    ($job->jobStatus->description ?? 'N/A').
                     '</span>';
             })
             ->addColumn('propertyInspector', function ($job) {
-                return $job->propertyInspector?->user->firstname . ' ' .
+                return $job->propertyInspector?->user->firstname.' '.
                     $job->propertyInspector?->user->lastname;
             })
             ->addColumn('booked_date', fn ($job) => $job->latest_booked_date ?? 'N/A')
@@ -66,7 +64,7 @@ class UpdateSurveyDataTable extends DataTable
                 });
             })
             ->addColumn('address', function ($job) {
-                return ($job->property?->house_flat_prefix ?? '') . ' ' . ($job->property?->address1 ?? '') . ' ' . ($job->property?->address2 ?? '') . ' ' . ($job->property?->address3 ?? '');
+                return ($job->property?->house_flat_prefix ?? '').' '.($job->property?->address1 ?? '').' '.($job->property?->address2 ?? '').' '.($job->property?->address3 ?? '');
             })
             ->filterColumn('address', function ($query, $keyword) {
                 $query->whereHas('property', function ($q) use ($keyword) {
@@ -255,6 +253,6 @@ class UpdateSurveyDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'UpdateSurvey_' . date('YmdHis');
+        return 'UpdateSurvey_'.date('YmdHis');
     }
 }

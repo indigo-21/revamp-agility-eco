@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Measure extends Model
 {
@@ -20,10 +19,8 @@ class Measure extends Model
         'cert_remediation_advice',
     ];
 
-
-    public function client_measure(){
+    public function client_measure()
+    {
         return $this->hasMany(ClientMeasure::class);
     }
-
-
 }

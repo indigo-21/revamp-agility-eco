@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ChargingScheme;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ChargingSchemeSeeder extends Seeder

@@ -87,7 +87,6 @@ class ClientConfigurationController extends Controller
             'account_level_id' => 4, // Client
         ]);
 
-
         $user = (new UserService)->store($request);
 
         (new ClientService)->store($request, $user->id);

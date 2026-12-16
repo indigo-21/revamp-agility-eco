@@ -18,7 +18,7 @@ class PropertyInspectorService
         if ($pi_id) {
             $property_inspector = PropertyInspector::find($pi_id);
         } else {
-            $property_inspector = new PropertyInspector();
+            $property_inspector = new PropertyInspector;
             $property_inspector->user_id = $user_id;
         }
 
@@ -55,7 +55,6 @@ class PropertyInspectorService
         $property_inspector->work_sat = $request->work_sat;
         $property_inspector->work_sun = $request->work_sun;
 
-
         // Save the data to the database
         $property_inspector->save();
 
@@ -74,6 +73,7 @@ class PropertyInspectorService
         // If no outward postcodes are provided, remove all existing ones and return
         if (empty($outwardPostcodes)) {
             PropertyInspectorPostcode::where('property_inspector_id', $pi_id)->delete();
+
             return;
         }
 
@@ -90,7 +90,7 @@ class PropertyInspectorService
             if ($property_inspector_postcode) {
                 continue;
             } else {
-                $property_inspector_postcode = new PropertyInspectorPostcode();
+                $property_inspector_postcode = new PropertyInspectorPostcode;
 
                 $property_inspector_postcode->outward_postcode_id = $postcode;
                 $property_inspector_postcode->property_inspector_id = $pi_id;
@@ -113,7 +113,7 @@ class PropertyInspectorService
                     ->where('property_inspector_id', $pi_id)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     $property_inspector_job_type = new PropertyInspectorJobType;
 
                     $property_inspector_job_type->property_inspector_id = $pi_id;
@@ -150,30 +150,30 @@ class PropertyInspectorService
             ->all();
 
         $deleteQuery = PropertyInspectorMeasure::where('property_inspector_id', $pi_id);
-        if (!empty($existingIds)) {
+        if (! empty($existingIds)) {
             $deleteQuery->whereNotIn('id', $existingIds);
         }
         $deleteQuery->delete();
 
         foreach ($measures as $index => $measure) {
             $measureId = $measure['measure_id'] ?? null;
-            if (!$measureId && !empty($measure['measure_cat'])) {
+            if (! $measureId && ! empty($measure['measure_cat'])) {
                 $measureData = Measure::where('measure_cat', $measure['measure_cat'])->first();
                 $measureId = $measureData?->id;
             }
 
-            if (!$measureId) {
+            if (! $measureId) {
                 continue;
             }
 
             $property_inspector_measure = null;
-            if (!empty($measure['pi_measure_id'])) {
+            if (! empty($measure['pi_measure_id'])) {
                 $property_inspector_measure = PropertyInspectorMeasure::where('id', $measure['pi_measure_id'])
                     ->where('property_inspector_id', $pi_id)
                     ->first();
             }
 
-            if (!$property_inspector_measure) {
+            if (! $property_inspector_measure) {
                 $property_inspector_measure = new PropertyInspectorMeasure;
                 $property_inspector_measure->property_inspector_id = $pi_id;
             }
@@ -205,20 +205,20 @@ class PropertyInspectorService
             ->all();
 
         $deleteQuery = PropertyInspectorQualification::where('property_inspector_id', $pi_id);
-        if (!empty($existingIds)) {
+        if (! empty($existingIds)) {
             $deleteQuery->whereNotIn('id', $existingIds);
         }
         $deleteQuery->delete();
 
         foreach ($qualifications as $index => $qualification) {
             $property_inspector_qualification = null;
-            if (!empty($qualification['pi_qualification_id'])) {
+            if (! empty($qualification['pi_qualification_id'])) {
                 $property_inspector_qualification = PropertyInspectorQualification::where('id', $qualification['pi_qualification_id'])
                     ->where('property_inspector_id', $pi_id)
                     ->first();
             }
 
-            if (!$property_inspector_qualification) {
+            if (! $property_inspector_qualification) {
                 $property_inspector_qualification = new PropertyInspectorQualification;
                 $property_inspector_qualification->property_inspector_id = $pi_id;
             }

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\MessageTemplate;
 use Illuminate\Http\Request;
 
 class EmailTemplateController extends Controller
 {
     protected $emailData;
+
     protected $url;
 
     public function __construct()
@@ -56,7 +56,7 @@ class EmailTemplateController extends Controller
     public function store(Request $request)
     {
         // Validate that we're not creating an inactive template when no active templates exist
-        if (!$request->is_active && !in_array($this->emailData, [2, 4, 5, 7])) {
+        if (! $request->is_active && ! in_array($this->emailData, [2, 4, 5, 7])) {
             $activeTemplateCount = MessageTemplate::where('data_id', $this->emailData)
                 ->where('is_active', true)
                 ->count();
@@ -91,7 +91,7 @@ class EmailTemplateController extends Controller
                 if ($activeTemplate > 0) {
                     $this->setTemplateActiveUphold($messageTemplate->id, $request->uphold_type);
                 }
-            } else if ($this->emailData === 4 || $this->emailData === 5 || $this->emailData === 7) {
+            } elseif ($this->emailData === 4 || $this->emailData === 5 || $this->emailData === 7) {
                 $activeTemplate = MessageTemplate::where('data_id', $this->emailData)
                     ->where('is_active', true)
                     ->where('remediation_type', $request->remediation_type)
@@ -142,7 +142,7 @@ class EmailTemplateController extends Controller
             ->where('is_active', true)
             ->where('id', '!=', $id);
 
-        if (!$request->is_active && $messageTemplate->is_active && !in_array($this->emailData, [2, 4, 5])) {
+        if (! $request->is_active && $messageTemplate->is_active && ! in_array($this->emailData, [2, 4, 5])) {
 
             if ($activeTemplate->count() === 0) {
                 return redirect()->back()
@@ -171,7 +171,7 @@ class EmailTemplateController extends Controller
                 if ($activeTemplate > 0) {
                     $this->setTemplateActiveUphold($id, $request->uphold_type);
                 }
-            } else if ($this->emailData === 4 || $this->emailData === 5 || $this->emailData === 7) {
+            } elseif ($this->emailData === 4 || $this->emailData === 5 || $this->emailData === 7) {
                 $activeTemplate = MessageTemplate::where('data_id', $this->emailData)
                     ->where('is_active', true)
                     ->where('remediation_type', $request->remediation_type)

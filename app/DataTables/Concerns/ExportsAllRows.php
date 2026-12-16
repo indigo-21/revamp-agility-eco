@@ -4,9 +4,9 @@ namespace App\DataTables\Concerns;
 
 trait ExportsAllRows
 {
-	protected function exportAllAction(string $button = 'csv'): string
-	{
-		return <<<JS
+    protected function exportAllAction(string $button = 'csv'): string
+    {
+        return <<<JS
 function (e, dt, button, config) {
 	var self = this;
 	var oldStart = dt.settings()[0]._iDisplayStart;
@@ -34,5 +34,5 @@ function (e, dt, button, config) {
 	dt.ajax.reload();
 }
 JS;
-	}
+    }
 }

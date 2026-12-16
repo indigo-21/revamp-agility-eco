@@ -13,7 +13,7 @@ class VonageSmsServiceTest extends TestCase
         config(['services.vonage.key' => '', 'services.vonage.secret' => '']);
         Log::spy();
 
-        (new VonageSmsService())->sendSms('447700900123', 'Test message');
+        (new VonageSmsService)->sendSms('447700900123', 'Test message');
 
         Log::shouldHaveReceived('info')
             ->withArgs(fn ($message) => str_contains($message, 'SMS not sent'))
@@ -29,7 +29,7 @@ class VonageSmsServiceTest extends TestCase
         ]);
         Log::spy();
 
-        (new VonageSmsService())->sendSms('447700900123', 'Test message');
+        (new VonageSmsService)->sendSms('447700900123', 'Test message');
 
         Log::shouldHaveReceived('info')
             ->withArgs(fn ($message) => str_contains($message, 'SMS not sent'))
@@ -40,7 +40,7 @@ class VonageSmsServiceTest extends TestCase
     {
         config(['services.vonage.allowed_recipients' => '+44 7700 900111, 07700900222']);
 
-        $service = new VonageSmsService();
+        $service = new VonageSmsService;
 
         $this->assertTrue($service->isAllowedRecipient('447700900111'));
         $this->assertTrue($service->isAllowedRecipient('+447700900222'));
@@ -52,6 +52,6 @@ class VonageSmsServiceTest extends TestCase
     {
         config(['services.vonage.allowed_recipients' => '']);
 
-        $this->assertTrue((new VonageSmsService())->isAllowedRecipient('447700900123'));
+        $this->assertTrue((new VonageSmsService)->isAllowedRecipient('447700900123'));
     }
 }

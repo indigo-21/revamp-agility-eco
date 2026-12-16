@@ -12,8 +12,6 @@ use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
-use Yajra\DataTables\Html\Editor\Editor;
-use Yajra\DataTables\Html\Editor\Fields;
 use Yajra\DataTables\Services\DataTable;
 
 class ReminderExceptionsDataTable extends DataTable
@@ -23,35 +21,35 @@ class ReminderExceptionsDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Job> $query Results from query() method.
+     * @param  QueryBuilder<Job>  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.make-bookings-actions', [
-                    'job' => $job
+                    'job' => $job,
                 ])->render();
             })
             ->addColumn('job_status_id', function ($job) {
-                return '<span class="right badge badge-' . ($job->jobStatus->color_scheme ?? 'secondary') . '">' .
-                    ($job->jobStatus->description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->jobStatus->color_scheme ?? 'secondary').'">'.
+                    ($job->jobStatus->description ?? 'N/A').
                     '</span>';
             })
             ->addColumn('property_inspector_id', function ($job) {
-                return $job->propertyInspector->user->firstname . ' ' . $job->propertyInspector->user->lastname;
+                return $job->propertyInspector->user->firstname.' '.$job->propertyInspector->user->lastname;
             })
             ->addColumn('postcode', function ($job) {
                 return $job->property?->postcode ?? 'N/A';
             })
             ->addColumn('address', function ($job) {
-                return ($job->property?->house_flat_prefix ?? '') . ' ' . ($job->property?->address1 ?? '');
+                return ($job->property?->house_flat_prefix ?? '').' '.($job->property?->address1 ?? '');
             })
             ->addColumn('installer', function ($job) {
                 return $job->installer->user->firstname ?? 'N/A';
             })
             ->addColumn('measures', function ($job) {
-                $measureData = "";
+                $measureData = '';
 
                 // booking_key is indexed and narrows the rows; LIKE keeps the exact old match.
                 $relatedJobs = Job::where('booking_key', substr((string) $job->job_group, -10))
@@ -60,7 +58,7 @@ class ReminderExceptionsDataTable extends DataTable
                     ->get();
 
                 foreach ($relatedJobs as $relatedJob) {
-                    $measureData .= '<span class="badge badge-info">' . $relatedJob->jobMeasure?->measure?->measure_cat . '</span>';
+                    $measureData .= '<span class="badge badge-info">'.$relatedJob->jobMeasure?->measure?->measure_cat.'</span>';
                 }
 
                 return $measureData ?? 'N/A';
@@ -267,6 +265,6 @@ class ReminderExceptionsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'ReminderExceptions_' . date('YmdHis');
+        return 'ReminderExceptions_'.date('YmdHis');
     }
 }

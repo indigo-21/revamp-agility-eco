@@ -68,11 +68,11 @@ class RestoreMaxAttemptController extends Controller
         $job->save();
 
         $booking->job_number = Str::substr($job->job_number, 0, -3);
-        $booking->booking_outcome = "Restored Max Attempts";
+        $booking->booking_outcome = 'Restored Max Attempts';
         $booking->user_id = auth()->user()->id;
         $booking->property_inspector_id = $job->property_inspector_id;
         $booking->booking_date = now();
-        $booking->booking_notes = "Changed the status to Job Unbooked";
+        $booking->booking_notes = 'Changed the status to Job Unbooked';
 
         $booking->save();
     }

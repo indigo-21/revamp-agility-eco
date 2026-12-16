@@ -2,19 +2,19 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Navigation;
 use App\Models\NavigationAuditLog;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class NavigationAccess
 {
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string $routeName, ?string $requiredPermissionOverride = null): Response
     {
@@ -44,7 +44,7 @@ class NavigationAccess
 
         foreach ($routeNames as $link) {
             $navigation = Navigation::where('link', $link)->first();
-            if (!$navigation) {
+            if (! $navigation) {
                 continue;
             }
 
@@ -61,7 +61,7 @@ class NavigationAccess
             }
         }
 
-        if (!$foundAnyNavigation) {
+        if (! $foundAnyNavigation) {
             abort(404);
         }
 
@@ -74,7 +74,7 @@ class NavigationAccess
             'navigation_id' => $matchedNavigationId,
             'navigation_link' => $matchedLink,
             'route_name' => $routeNameResolved,
-            'uri' => '/' . ltrim($request->path(), '/'),
+            'uri' => '/'.ltrim($request->path(), '/'),
             'method' => strtoupper($request->getMethod()),
             'ip' => $request->ip(),
             'user_agent' => $request->userAgent(),

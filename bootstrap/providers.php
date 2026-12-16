@@ -1,6 +1,9 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\LoggingServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\LoggingServiceProvider::class,
+    AppServiceProvider::class,
+    LoggingServiceProvider::class,
 ];

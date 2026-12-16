@@ -10,6 +10,7 @@ class ClientInstaller extends Model
     {
         return $this->belongsTo(Client::class);
     }
+
     public function installer()
     {
         return $this->belongsTo(Installer::class);

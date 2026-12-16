@@ -3,38 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\DataTables\JobsDataTable;
+use App\Exceptions\AllocationBusy;
 use App\Imports\JobImport;
 use App\Models\Booking;
 use App\Models\Client;
-use App\Models\ClientJobType;
 use App\Models\Customer;
 use App\Models\Installer;
 use App\Models\Job;
 use App\Models\JobStatus;
 use App\Models\Measure;
 use App\Models\OutwardPostcode;
-use App\Models\QueueJob;
 use App\Models\Scheme;
 use App\Models\UpdateSurvey;
-use App\Exceptions\AllocationBusy;
 use App\Services\JobDispatcherService;
 use App\Services\JobService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
-use Maatwebsite\Excel\Facades\Excel;
-use Response;
+use Illuminate\Support\Enumerable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class JobController extends Controller
 {
-
     protected $jobDispatcherService;
 
     public function __construct(JobDispatcherService $jobDispatcherService)
     {
         $this->jobDispatcherService = $jobDispatcherService;
     }
+
     /**
      * Display a listing of the resource.
      */
@@ -49,7 +48,7 @@ class JobController extends Controller
         return $jobsDataTable->render('pages.job.index', [
             'clients' => $clients,
             'jobStatuses' => $jobStatuses,
-            'outwardPostcodes' => $outwardPostcodes
+            'outwardPostcodes' => $outwardPostcodes,
         ]);
     }
 
@@ -94,11 +93,10 @@ class JobController extends Controller
     public function show(string $id)
     {
         $job = Job::firmDataOnly()->findOrFail($id);
-        $bookings = Booking::where('job_number', 'LIKE', "%" . Str::limit($job->job_number, 13, '') . "%")
+        $bookings = Booking::where('job_number', 'LIKE', '%'.Str::limit($job->job_number, 13, '').'%')
             ->get();
         $updateSurveys = UpdateSurvey::where('job_id', $job->id)
             ->get();
-
 
         return view('pages.job.show')
             ->with('job', $job)
@@ -149,7 +147,7 @@ class JobController extends Controller
         $start = (int) $request->input('start', 0);
         $length = (int) $request->input('length', 10);
 
-        $query = $jobsDataTable->query(new Job());
+        $query = $jobsDataTable->query(new Job);
 
         $dataTable = $jobsDataTable->dataTable($query);
 
@@ -162,7 +160,7 @@ class JobController extends Controller
             $query = $dataTable->getFilteredQuery();
         }
 
-        $filename = 'Jobs_' . now()->format('YmdHis') . '.csv';
+        $filename = 'Jobs_'.now()->format('YmdHis').'.csv';
 
         return response()->streamDownload(function () use ($query, $isAdmin, $start, $length) {
             $handle = fopen('php://output', 'w');
@@ -196,7 +194,7 @@ class JobController extends Controller
                         $job->cert_no,
                         $job->jobMeasure?->umr ?? 'N/A',
                         $job->jobStatus?->description ?? 'N/A',
-                        trim(($job->propertyInspector?->user?->firstname ?? '') . ' ' . ($job->propertyInspector?->user?->lastname ?? '')),
+                        trim(($job->propertyInspector?->user?->firstname ?? '').' '.($job->propertyInspector?->user?->lastname ?? '')),
                         $job->latest_booked_date ?? 'N/A',
                         $job->property?->postcode ?? 'N/A',
                         $job->installer?->user?->firstname ?? 'N/A',
@@ -213,38 +211,43 @@ class JobController extends Controller
 
             // Admins: export all filtered rows (existing behaviour)
             if ($isAdmin) {
-                if ($query instanceof \Illuminate\Support\Enumerable) {
+                if ($query instanceof Enumerable) {
                     $sorted = collect($query)->sortBy('id');
                     $writeRows($sorted);
+
                     return;
                 }
 
-                if ($query instanceof \Illuminate\Database\Eloquent\Builder || $query instanceof \Illuminate\Database\Query\Builder) {
+                if ($query instanceof Builder || $query instanceof \Illuminate\Database\Query\Builder) {
                     $query->orderBy('id')->chunk(1000, function ($jobs) use ($writeRows) {
                         $writeRows($jobs);
                     });
+
                     return;
                 }
 
                 $jobs = collect($query)->sortBy('id');
                 $writeRows($jobs);
+
                 return;
             }
 
             // Non-admins: export only the current page (start/length)
-            if ($query instanceof \Illuminate\Database\Eloquent\Builder || $query instanceof \Illuminate\Database\Query\Builder) {
+            if ($query instanceof Builder || $query instanceof \Illuminate\Database\Query\Builder) {
                 $jobs = $query->orderBy('id')
                     ->skip($start)
                     ->take($length)
                     ->get();
 
                 $writeRows($jobs);
+
                 return;
             }
 
-            if ($query instanceof \Illuminate\Support\Enumerable) {
+            if ($query instanceof Enumerable) {
                 $sorted = collect($query)->sortBy('id')->slice($start, $length);
                 $writeRows($sorted);
+
                 return;
             }
 
@@ -270,10 +273,10 @@ class JobController extends Controller
 
             $jobDataCount = count($job_import->job_data);
 
-            Log::info("JobController: File upload started", [
+            Log::info('JobController: File upload started', [
                 'filename' => $fileName,
                 'records_count' => $jobDataCount,
-                'client_id' => $request->client_id
+                'client_id' => $request->client_id,
             ]);
 
             $processedData = [];
@@ -285,11 +288,11 @@ class JobController extends Controller
                         $query->where('firstname', $row->installer_id);
                     })->first();
 
-                if (!$scheme_data) {
+                if (! $scheme_data) {
                     (new JobService)->storeException($row->cert_no, $row->umr, 9, $row->scheme_id);
                 }
 
-                if (!$installer_data) {
+                if (! $installer_data) {
                     (new JobService)->storeException($row->cert_no, $row->umr, 7, $row->installer_id);
                 }
 
@@ -301,10 +304,10 @@ class JobController extends Controller
                 $row->customer_secondary_tel = (string) $row->customer_secondary_tel ?? null;
                 $row->job_csv_filename = $fileName;
                 $row->measures[] = [
-                    "job_suffix" => "01",
-                    "umr" => $row->umr,
-                    "measure_cat" => $row->measure_cat,
-                    "info" => $row->info
+                    'job_suffix' => '01',
+                    'umr' => $row->umr,
+                    'measure_cat' => $row->measure_cat,
+                    'info' => $row->info,
                 ];
                 $row->csv_filename = $fileName;
 
@@ -324,9 +327,9 @@ class JobController extends Controller
                     return redirect()->back()->with('error', "Imported {$imported} of {$jobDataCount} jobs. {$e->getMessage()}");
                 }
 
-                Log::info("JobController: File upload completed synchronously", [
+                Log::info('JobController: File upload completed synchronously', [
                     'filename' => $fileName,
-                    'records_processed' => $jobDataCount
+                    'records_processed' => $jobDataCount,
                 ]);
 
                 return redirect()->back()->with('success', "Jobs imported successfully. Processed {$jobDataCount} records synchronously.");
@@ -343,32 +346,32 @@ class JobController extends Controller
                 $batches = array_chunk($processedData, $batchSize);
                 foreach ($batches as $index => $batch) {
                     foreach ($batch as $row) {
-                        $batchId = "upload_{$fileName}_{$index}_" . now()->format('YmdHis');
+                        $batchId = "upload_{$fileName}_{$index}_".now()->format('YmdHis');
                         $this->jobDispatcherService->dispatchJob($row);
                         $batchIds[] = $batchId;
                     }
                 }
 
-                Log::info("JobController: File upload queued for processing", [
+                Log::info('JobController: File upload queued for processing', [
                     'filename' => $fileName,
                     'records_queued' => $jobDataCount,
                     'batches_created' => count($batches),
-                    'initial_queue_count' => $jobDataCount
+                    'initial_queue_count' => $jobDataCount,
                 ]);
 
                 return redirect()->back()
-                    ->with('success', "Jobs queued for processing. {$jobDataCount} records will be processed asynchronously in " . count($batches) . " batches. Please wait for the job to complete since there are multiple records to process.")
+                    ->with('success', "Jobs queued for processing. {$jobDataCount} records will be processed asynchronously in ".count($batches).' batches. Please wait for the job to complete since there are multiple records to process.')
                     ->with('dataCount', $jobDataCount)
                     ->with('showProgress', true);
             }
         } catch (\Exception $e) {
-            Log::error("JobController: File upload failed", [
+            Log::error('JobController: File upload failed', [
                 'filename' => $request->file->getClientOriginalName() ?? 'unknown',
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
-            return redirect()->back()->with('error', 'An error occurred during file upload: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'An error occurred during file upload: '.$e->getMessage());
         }
     }
 
@@ -401,11 +404,9 @@ class JobController extends Controller
         Job::where('job_status_id', 6)->delete();
 
         return response()->json([
-            'message' => 'Duplicate jobs removed successfully'
+            'message' => 'Duplicate jobs removed successfully',
         ]);
     }
-
-
 
     /**
      * Get detailed queue status for progress tracking
@@ -456,19 +457,19 @@ class JobController extends Controller
                     'processed' => $processed,
                     'progress_percentage' => $progressPercentage,
                     'is_processing' => $totalPending > 0,
-                    'status' => $totalPending > 0 ? 'processing' : 'completed'
-                ]
+                    'status' => $totalPending > 0 ? 'processing' : 'completed',
+                ],
             ]);
 
         } catch (\Exception $e) {
-            Log::error("JobController: Failed to get queue status", [
-                'error' => $e->getMessage()
+            Log::error('JobController: Failed to get queue status', [
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to get queue status',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -483,7 +484,7 @@ class JobController extends Controller
 
         return response()->json([
             'success' => true,
-            'initial_count' => $count
+            'initial_count' => $count,
         ]);
     }
 
@@ -496,7 +497,7 @@ class JobController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Queue progress reset'
+            'message' => 'Queue progress reset',
         ]);
     }
 }

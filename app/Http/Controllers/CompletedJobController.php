@@ -7,7 +7,6 @@ use App\Models\Client;
 use App\Models\CompletedJob;
 use App\Models\Job;
 use App\Models\MessageTemplate;
-use App\Models\UpdateSurvey;
 use App\Services\MailService;
 use App\Services\UpdateSurveyService;
 use Illuminate\Http\Request;
@@ -28,7 +27,7 @@ class CompletedJobController extends Controller
             "Comment changed. <br> From: {$completedJob->comments}<br> To: {$request->comments}<br>"
         );
 
-        if (!$completedJob) {
+        if (! $completedJob) {
             throw ValidationException::withMessages(['completed_job_id' => 'Completed job not found.']);
         }
 
@@ -51,7 +50,7 @@ class CompletedJobController extends Controller
             "Status changed. <br> From: {$completedJob->pass_fail}<br> To: {$request->pass_fail}<br>"
         );
 
-        if (!$completedJob) {
+        if (! $completedJob) {
             throw ValidationException::withMessages(['completed_job_id' => 'Completed job not found.']);
         }
 
@@ -88,9 +87,9 @@ class CompletedJobController extends Controller
             $appUrl = config('app.url');
 
             $data = [
-                '_INSTALLER_NAME_' => $job->installer->user->firstname . ' ' . $job->installer->user->lastname,
+                '_INSTALLER_NAME_' => $job->installer->user->firstname.' '.$job->installer->user->lastname,
                 '_CERT_NO_' => $job->cert_no,
-                '_CLIENT_' => $job->client->user->firstname . ' ' . $job->client->user->lastname,
+                '_CLIENT_' => $job->client->user->firstname.' '.$job->client->user->lastname,
                 '_UMR_' => $job->jobMeasure->umr,
                 '_INSPECTION_DATE_' => $job->schedule_date,
                 '_NC_TYPE_' => $job->job_remediation_type,
@@ -107,18 +106,18 @@ class CompletedJobController extends Controller
 
         } else {
             $job->last_update = now();
-            $job->job_remediation_type = "NC";
+            $job->job_remediation_type = 'NC';
 
-            if ($request->pass_fail === "Non-Compliant") {
+            if ($request->pass_fail === 'Non-Compliant') {
                 $job->job_status_id = 16;
                 $job->close_date = null;
 
-                if (Str::lower($completedJob->surveyQuestion->nc_severity) === "cat1") {
+                if (Str::lower($completedJob->surveyQuestion->nc_severity) === 'cat1') {
                     $job->rework_deadline = $cat1Duration === 2
                         ? now()->addDays($cat1ReinspectRemediation)
                         : now()->addHours($cat1ReinspectRemediation);
 
-                    $job->job_remediation_type = "Cat1";
+                    $job->job_remediation_type = 'Cat1';
                 } else {
                     if ($job->rework_deadline == null) {
                         $job->rework_deadline = $ncDuration === 2
@@ -126,7 +125,7 @@ class CompletedJobController extends Controller
                             : now()->addHours($ncReinspectRemediation);
                     }
 
-                    $job->job_remediation_type = "NC";
+                    $job->job_remediation_type = 'NC';
                 }
 
             }

@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Notifications\ResetPasswordNotification;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -82,7 +82,8 @@ class User extends Authenticatable
         ];
     }
 
-    public function client(){
+    public function client()
+    {
         return $this->hasOne(Client::class);
     }
 
@@ -90,17 +91,17 @@ class User extends Authenticatable
     {
         return $this->hasOne(PropertyInspector::class);
     }
-    
+
     public function installer()
     {
         return $this->hasOne(Installer::class);
     }
-    
+
     public function accountLevel()
     {
         return $this->belongsTo(AccountLevel::class);
     }
-    
+
     public function userType()
     {
         return $this->belongsTo(UserType::class);
@@ -111,7 +112,6 @@ class User extends Authenticatable
      * which includes a BCC address.
      *
      * @param  string  $token
-     * @return void
      */
     public function sendPasswordResetNotification($token): void
     {

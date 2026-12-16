@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\JobStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class JobStatusSeeder extends Seeder
@@ -13,7 +12,7 @@ class JobStatusSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
                 'status' => 'job_booked',
                 'description' => 'Job Booked',
@@ -231,7 +230,7 @@ class JobStatusSeeder extends Seeder
                 'color_scheme' => 'danger',
             ],
 
-        );
+        ];
 
         foreach ($values as $value) {
             JobStatus::create([

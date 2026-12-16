@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\PropertyInspector;
 use App\Models\PropertyInspectorMeasure;
 use App\Models\PropertyInspectorQualification;

@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Log;
 use App\Jobs\JobAllocationProcess;
+use Illuminate\Support\Facades\Log;
 
 class JobDispatcherService
 {
@@ -12,15 +12,15 @@ class JobDispatcherService
         try {
             JobAllocationProcess::dispatch($requestData, $operation);
 
-            Log::info("JobDispatcherService: Job dispatched successfully", [
+            Log::info('JobDispatcherService: Job dispatched successfully', [
                 'operation' => $operation,
-                'cert_no' => $requestData->cert_no ?? 'N/A'
+                'cert_no' => $requestData->cert_no ?? 'N/A',
             ]);
         } catch (\Exception $e) {
-            Log::error("JobDispatcherService: Failed to dispatch job", [
+            Log::error('JobDispatcherService: Failed to dispatch job', [
                 'operation' => $operation,
                 'error' => $e->getMessage(),
-                'cert_no' => $requestData->cert_no ?? 'N/A'
+                'cert_no' => $requestData->cert_no ?? 'N/A',
             ]);
             throw $e;
         }

@@ -6,16 +6,14 @@ use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Imports\HeadingRowFormatter;
-use Illuminate\Support\LazyCollection;
 
 HeadingRowFormatter::default('none');
 
 class JobImport implements ToCollection, WithHeadingRow
 {
     /**
-     * @param Collection $collection
+     * @param  Collection  $collection
      */
-
     public $job_data;
 
     public function collection(Collection $collection)

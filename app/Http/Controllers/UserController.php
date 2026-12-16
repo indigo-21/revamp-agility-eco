@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AccountLevel;
 use App\Models\User;
 use App\Models\UserType;
-use App\Services\MailService;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -101,7 +100,7 @@ class UserController extends Controller
         $validatedData = $request->validate([
             'firstname' => 'required|string|max:255',
             'lastname' => 'nullable|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $id . ',id,deleted_at,NULL',
+            'email' => 'required|email|unique:users,email,'.$id.',id,deleted_at,NULL',
             'mobile' => 'required|string|max:20',
             'landline' => 'nullable|string|max:20',
             'organisation' => 'required|string|max:255',
@@ -123,9 +122,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-
         $user->delete(); // This will trigger the model events to cascade soft delete
-
 
         return redirect()->route('user-configuration.index')
             ->with('success', 'User deleted successfully.');
@@ -162,6 +159,7 @@ class UserController extends Controller
         $status = Password::sendResetLink(
             $user->email ? ['email' => $user->email] : []
         );
+
         return $status == Password::RESET_LINK_SENT
             ? response()->json(['status' => $status])
             : response()->json(['error' => __($status)], 400);

@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Remediation;
-use App\Models\RemediationFile;
 use App\Services\RemediationService;
 use Illuminate\Http\Request;
 

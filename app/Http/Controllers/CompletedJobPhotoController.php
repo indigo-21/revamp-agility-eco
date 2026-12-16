@@ -36,15 +36,15 @@ class CompletedJobPhotoController extends Controller
     {
         $completedJob = CompletedJob::find($request->completed_job_id);
         $job = Job::find($completedJob->job_id);
-        $updateOutcome = "Added Images. <br>";
+        $updateOutcome = 'Added Images. <br>';
 
         if ($request->hasFile('photo')) {
-            $updateSurvey = new UpdateSurvey();
+            $updateSurvey = new UpdateSurvey;
 
             $updateSurvey->job_id = $job->id;
             $updateSurvey->completed_job_id = $completedJob->id;
             $updateSurvey->user_id = auth()->user()->id;
-            $updateSurvey->update_outcome = "Added Images. <br>";
+            $updateSurvey->update_outcome = 'Added Images. <br>';
 
             foreach ($request->file('photo') as $photo) {
 
@@ -86,13 +86,12 @@ class CompletedJobPhotoController extends Controller
             "Image Removed. <br> Image: {$completedJobPhoto->filename} <br>"
         );
 
-        if (!$completedJobPhoto) {
+        if (! $completedJobPhoto) {
             throw ValidationException::withMessages(['completed_job_photo_id' => 'Completed job photo not found.']);
         }
 
         $completedJobPhoto->delete();
+
         return response()->json(['message' => 'Completed job photo deleted successfully.'], 200);
     }
-
-
 }

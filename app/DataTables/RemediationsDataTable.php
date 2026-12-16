@@ -13,8 +13,6 @@ use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
-use Yajra\DataTables\Html\Editor\Editor;
-use Yajra\DataTables\Html\Editor\Fields;
 use Yajra\DataTables\Services\DataTable;
 
 class RemediationsDataTable extends DataTable
@@ -24,19 +22,19 @@ class RemediationsDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Remediation> $query Results from query() method.
+     * @param  QueryBuilder<Remediation>  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.reminder-exceptions-actions', [
-                    'job' => $job
+                    'job' => $job,
                 ])->render();
             })
             ->addColumn('job_status_id', function ($job) {
-                return '<span class="right badge badge-' . ($job->jobStatus->color_scheme ?? 'secondary') . '">' .
-                    ($job->jobStatus->description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->jobStatus->color_scheme ?? 'secondary').'">'.
+                    ($job->jobStatus->description ?? 'N/A').
                     '</span>';
             })
             ->addColumn('umr', function ($job) {
@@ -65,7 +63,7 @@ class RemediationsDataTable extends DataTable
                 return $job->jobMeasure?->measure?->measure_cat ?? 'N/A';
             })
             ->addColumn('address', function ($job) {
-                return ($job->property?->house_flat_prefix ?? '') . ' ' . ($job->property?->address1 ?? '');
+                return ($job->property?->house_flat_prefix ?? '').' '.($job->property?->address1 ?? '');
             })
             ->addColumn('postcode', function ($job) {
                 return $job->property?->postcode ?? 'N/A';
@@ -173,7 +171,7 @@ class RemediationsDataTable extends DataTable
             'jobStatus',
             'jobMeasure.measure',
             'installer.user',
-            'property'
+            'property',
         ]);
 
         $query->whereIn('job_status_id', [16, 26])
@@ -219,7 +217,7 @@ class RemediationsDataTable extends DataTable
             ->parameters([
                 'scrollX' => true, // Enable horizontal scrolling if needed
                 'autoWidth' => true,
-                 'lengthMenu' => [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                'lengthMenu' => [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 'pageLength' => 10,
             ])
             ->selectStyleSingle()
@@ -270,6 +268,6 @@ class RemediationsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'Remediations_' . date('YmdHis');
+        return 'Remediations_'.date('YmdHis');
     }
 }

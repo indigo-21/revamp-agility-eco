@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\SurveyQuestionSet;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class SurveyQuestionSetSeeder extends Seeder
@@ -13,7 +12,7 @@ class SurveyQuestionSetSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             [
                 'question_revision' => 'Agility_V1_2023_02_03',
                 'question_set' => 'Agility Standard V1',
@@ -35,7 +34,7 @@ class SurveyQuestionSetSeeder extends Seeder
                 'question_set' => 'GSENZH 2024 V1.2',
             ],
 
-        );
+        ];
 
         foreach ($values as $value) {
             SurveyQuestionSet::create([

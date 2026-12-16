@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Imports\surveyQuestionImport;
 use App\Models\SurveyQuestion;
 use App\Models\SurveyQuestionSet;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
-
 
 class SurveyQuestionSetController extends Controller
 {
@@ -18,31 +17,29 @@ class SurveyQuestionSetController extends Controller
     public function index()
     {
         $surveyQuestionSets = SurveyQuestionSet::all();
+
         return view('pages.platform-configuration.survey-question-set.index', compact('surveyQuestionSets'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        
-    }
+    public function create() {}
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
-        if ($request->hasFile('question_set_file') && $request->file('question_set_file')->isValid()) {         
+        if ($request->hasFile('question_set_file') && $request->file('question_set_file')->isValid()) {
             $file = $request->file('question_set_file');
             $extension = $file->getClientOriginalExtension();
-            $newdate= Carbon::now()->format('Y-m-d_H-i-s');
-            $newName = $request->question_revision.'-'.$newdate.'.'.$extension;  
-            $path = $file->storeAs('uploads',$newName,'public');
+            $newdate = Carbon::now()->format('Y-m-d_H-i-s');
+            $newName = $request->question_revision.'-'.$newdate.'.'.$extension;
+            $path = $file->storeAs('uploads', $newName, 'public');
         }
         $question_set = new SurveyQuestionSet($request->all());
-        $question_set->question_set_file = $newName; 
+        $question_set->question_set_file = $newName;
         $question_set->save();
 
         Excel::import(new surveyQuestionImport($question_set->id), $file);
@@ -56,11 +53,12 @@ class SurveyQuestionSetController extends Controller
     public function show(string $id)
     {
         $data = [
-            "surveyQuestionSets"=> SurveyQuestionSet::find($id),
-            "surveyQuestions"   => SurveyQuestion::where('survey_question_set_id',$id)->get(),
+            'surveyQuestionSets' => SurveyQuestionSet::find($id),
+            'surveyQuestions' => SurveyQuestion::where('survey_question_set_id', $id)->get(),
         ];
+
         return view('pages.platform-configuration.survey-question-set.show', $data);
-      
+
     }
 
     /**

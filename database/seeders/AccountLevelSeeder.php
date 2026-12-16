@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\AccountLevel;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AccountLevelSeeder extends Seeder
@@ -34,5 +33,3 @@ class AccountLevelSeeder extends Seeder
         }
     }
 }
-
-

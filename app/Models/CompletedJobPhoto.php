@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CompletedJobPhoto extends Model
 {
-
     use SoftDeletes;
-    
+
     protected $keyType = 'string';
+
     public $incrementing = false;
 }

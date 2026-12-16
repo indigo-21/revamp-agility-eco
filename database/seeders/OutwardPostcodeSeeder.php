@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\OutwardPostcode;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class OutwardPostcodeSeeder extends Seeder
@@ -13,7 +12,7 @@ class OutwardPostcodeSeeder extends Seeder
      */
     public function run(): void
     {
-        $values = array(
+        $values = [
             ['name' => 'AB'],
             ['name' => 'AL'],
             ['name' => 'B'],
@@ -138,7 +137,7 @@ class OutwardPostcodeSeeder extends Seeder
             ['name' => 'WV'],
             ['name' => 'YO'],
             ['name' => 'ZE'],
-        );
+        ];
 
         foreach ($values as $value) {
             OutwardPostcode::create([

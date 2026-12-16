@@ -3,7 +3,8 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      */
@@ -12,7 +13,7 @@ return new class extends Migration {
         // Ensure the navigation item exists (for existing DBs that won't re-run seeders).
         $navigation = DB::table('navigations')->where('link', 'navigation-audit-log')->first();
 
-        if (!$navigation) {
+        if (! $navigation) {
             $id = (int) (DB::table('navigations')->max('id') ?? 0) + 1;
 
             $platformConfigId = (int) (DB::table('navigations')
@@ -42,7 +43,7 @@ return new class extends Migration {
             ->whereNull('deleted_at')
             ->first();
 
-        if (!$existingPermission && DB::table('account_levels')->where('id', 1)->exists()) {
+        if (! $existingPermission && DB::table('account_levels')->where('id', 1)->exists()) {
             DB::table('user_navigations')->insert([
                 'account_level_id' => 1,
                 'navigation_id' => $navigationId,
@@ -59,7 +60,7 @@ return new class extends Migration {
     public function down(): void
     {
         $navigation = DB::table('navigations')->where('link', 'navigation-audit-log')->first();
-        if (!$navigation) {
+        if (! $navigation) {
             return;
         }
 

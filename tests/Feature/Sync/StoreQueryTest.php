@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Monolog\Handler\TestHandler;
 use Tests\Support\BuildsDomain;
 use Tests\Support\BuildsSyncStatements;
@@ -157,7 +158,7 @@ class StoreQueryTest extends TestCase
         return $this->appSql(self::SQL_NO_SHOW, ['1', '2026-01-01 10:00:00', '%AES001%']);
     }
 
-    private function send(string $query): \Illuminate\Testing\TestResponse
+    private function send(string $query): TestResponse
     {
         return $this->postJson('/api/store-query', ['query' => $query]);
     }

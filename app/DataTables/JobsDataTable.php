@@ -12,8 +12,6 @@ use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
-use Yajra\DataTables\Html\Editor\Editor;
-use Yajra\DataTables\Html\Editor\Fields;
 use Yajra\DataTables\Services\DataTable;
 
 class JobsDataTable extends DataTable
@@ -23,22 +21,22 @@ class JobsDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder<Job> $query Results from query() method.
+     * @param  QueryBuilder<Job>  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return $this->restrictToDeclaredColumns(new EloquentDataTable($query))
             ->addColumn('action', function ($job) {
                 return view('components.job-actions', [
-                    'job' => $job
+                    'job' => $job,
                 ])->render();
             })
             ->addColumn('umr', function ($job) {
                 return $job->jobMeasure?->umr ?? 'N/A';
             })
             ->addColumn('job_status_id', function ($job) {
-                return '<span class="right badge badge-' . ($job->jobStatus?->color_scheme ?? 'secondary') . '">' .
-                    ($job->jobStatus?->description ?? 'N/A') .
+                return '<span class="right badge badge-'.($job->jobStatus?->color_scheme ?? 'secondary').'">'.
+                    ($job->jobStatus?->description ?? 'N/A').
                     '</span>';
             })
             ->rawColumns(['job_status_id', 'action'])
@@ -46,7 +44,7 @@ class JobsDataTable extends DataTable
                 $firstname = $job->propertyInspector?->user?->firstname;
                 $lastname = $job->propertyInspector?->user?->lastname;
 
-                return trim(($firstname ?? '') . ' ' . ($lastname ?? '')) ?: 'N/A';
+                return trim(($firstname ?? '').' '.($lastname ?? '')) ?: 'N/A';
             })
             ->addColumn('postcode', function ($job) {
                 return $job->property?->postcode ?? 'N/A';
@@ -212,7 +210,7 @@ class JobsDataTable extends DataTable
 
         if ($request->filled('outward_postcode')) {
             $query->whereHas('property', function ($q) use ($request) {
-                $q->where('postcode', 'LIKE', $request->outward_postcode . '%');
+                $q->where('postcode', 'LIKE', $request->outward_postcode.'%');
             });
         }
 
@@ -252,12 +250,10 @@ class JobsDataTable extends DataTable
 
     /**
      * Get total count of jobs
-     *
-     * @return int
      */
     public function getTotalCount(): int
     {
-        return $this->query(new Job())->count();
+        return $this->query(new Job)->count();
     }
 
     /**
@@ -337,6 +333,6 @@ class JobsDataTable extends DataTable
      */
     protected function filename(): string
     {
-        return 'Jobs_' . date('YmdHis');
+        return 'Jobs_'.date('YmdHis');
     }
 }

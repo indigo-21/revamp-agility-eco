@@ -30,9 +30,7 @@ class UserProfileConfigurationController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-    }
+    public function store(Request $request) {}
 
     /**
      * Display the specified resource.
@@ -63,10 +61,10 @@ class UserProfileConfigurationController extends Controller
     public function update(Request $request, string $id)
     {
 
-        if ($request->type === "firm_data_only") {
+        if ($request->type === 'firm_data_only') {
             $accessLevel = AccountLevel::findOrFail($request->account_level_id);
 
-            if (!in_array($accessLevel->name, ['Firm Admin', 'Firm Agent'], true)) {
+            if (! in_array($accessLevel->name, ['Firm Admin', 'Firm Agent'], true)) {
                 abort(403, 'Unauthorized');
             }
 
@@ -79,17 +77,16 @@ class UserProfileConfigurationController extends Controller
             ]);
         }
 
-
         $userProfileConfiguration = UserNavigation::where('account_level_id', $request->account_level_id)
             ->where('navigation_id', $id)
             ->first();
 
-        if (!$userProfileConfiguration) {
+        if (! $userProfileConfiguration) {
             $userProfileConfiguration = new UserNavigation;
             $userProfileConfiguration->permission = 1;
         }
 
-        if ($request->type === "navigation") {
+        if ($request->type === 'navigation') {
             if ($request->selectedValue == 1) {
                 $userProfileConfiguration->account_level_id = $request->account_level_id;
                 $userProfileConfiguration->navigation_id = $id;
@@ -100,7 +97,7 @@ class UserProfileConfigurationController extends Controller
                     ->where('navigation_id', $id)
                     ->delete();
             }
-        } else if ($request->type === "permission") {
+        } elseif ($request->type === 'permission') {
             $userProfileConfiguration->account_level_id = $request->account_level_id;
             $userProfileConfiguration->navigation_id = $id;
             $userProfileConfiguration->permission = $request->selectedValue;
