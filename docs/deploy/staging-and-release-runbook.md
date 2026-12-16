@@ -142,3 +142,9 @@ Production has uncommitted changes to `composer.lock` and `package-lock.json` (s
 4. Rebuild caches, `php artisan queue:restart`, and check login, Manage Jobs and one export.
 5. Rollback: check out the previous tag and run `composer install` again.
 
+
+## Branch protection (set 2026-12-16)
+
+- `main`: changes only by pull request (0 approvals needed), no force-push, no deletion; applies to admins.
+- `stage`, `dev`: no force-push, no deletion.
+- **After Release 2** (when the CI workflow is on `main`): add `tests` as a required check on `main`. Adding it earlier would block the Release 1 pull request, because `stage` has no CI workflow.
