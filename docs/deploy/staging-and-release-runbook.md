@@ -52,27 +52,50 @@ Supervisor programs (files in `/etc/supervisor/conf.d/`):
 
 Queue table is `queue_jobs`, failed jobs table is `queue_failed_jobs`.
 
+## Production servers (verified 2026-12-16, read-only)
+
+- The production code is the folder `websites/prod/agilityeco.net` on shared storage (EFS `php81-prod-efs`). **A change in that folder is live on every web server at once.**
+- The SFTP instance `sftp-awscloud-ec2` (i-045d080d594d7cecd, host `sftp-dev.indigo21.com`) mounts it at `/root/websites/prod`. Staging is `/root/websites/stage` (EFS `php81-stage-efs`), the same folder the staging server serves. This instance has git 2.40.1. The web instances have no git.
+- `agilityeco.net` points to Elastic IP 16.60.26.112 on `agilityeco-2026-03-10` (i-058fc13aedc2ad5e4). A second instance named `agilityeco` (i-0d891847f2765d9cf) exists; its role is not confirmed. Confirm which web servers mount the folder and which one runs the production queue worker before release night.
+- Production database is MySQL 8.4.11 (same as staging).
+- Before Release 1 production is on branch `dev` at `da4e035dbbefb101acbc0800aaa990ab660836fd` (last pull 2026-10-30). Local tag `prod-before-release-1` points at it.
+- The production folder has local changes that are not in git: `composer.lock` (about 2,200 lines differ from the repo, so someone ran a Composer update on the server), `package-lock.json` (1 line), the file mode of `storage/logs/.gitignore`, two stray files whose names start with `)` and `=`, and 136 files owned by `root`. Our commits do not touch these three files, so a pull does not conflict. A later release that changes `composer.lock` will conflict: handle it then.
+- The git remote is HTTPS and `apache` has no credentials on the SFTP instance. Pulls run as `root` in an interactive shell, which leaves `root`-owned files behind. Fix the ownership after every pull (step 5).
+
 ## Production release (after the client signs off on staging)
 
-Release window: outside UK business hours, 06:00 to 14:00 PH time.
+Release window: outside UK business hours, 22:00 to 06:00 UK (06:00 to 14:00 PH time). The user runs production commands; do not run anything on production without their go-ahead.
 
-1. Confirm the client's written sign-off for what is on `stage`.
-2. Merge `stage` into `main` through a pull request (no direct push). Tests must pass on the merge result.
-3. **First release only, switching production from `dev` to `main`:** before pulling, record what production runs now and tag it for rollback:
-   `git -C <project> rev-parse HEAD`, then `git tag production-before-<date> <hash>` and push the tag.
-4. On the production server: `git fetch origin`, `git checkout main` (first release only), `git pull --ff-only origin main`.
-5. `php artisan migrate --force` (check `migrate:status` first and read the pending list).
-6. `php artisan config:cache`, `route:cache`, `view:cache`; restart the production queue worker (supervisor program for this project only).
-7. Check: pending migrations 0, no new errors in `storage/logs/laravel.log`, login works on the web and the app, a test job allocates, one email goes out once.
-8. Server settings (compression, HTTP/2, OPcache, Redis cache) follow `docs/deploy/phase-1-server-settings.md`. Deploy the code first.
+**Before the night**
+
+1. Written sign-off from the client for what is on `stage`.
+2. Merge `stage` into `main` through a pull request (no direct push). Tests must pass on the merge result. Check `main` contains production's old `main` (`git merge-base --is-ancestor <old main hash> origin/main`).
+3. Push the rollback tag: `git push origin prod-before-release-1` (with the user's go-ahead).
+4. Take an RDS snapshot of the production database (user, in the AWS console).
+5. Save the local changes for the record: `git -c safe.directory=$PWD diff > /root/prod-local-changes-<date>.diff` (outside the web folder).
+
+**Release**
+
+1. On the SFTP instance: `cd /root/websites/prod/agilityeco.net`. Check `git -c safe.directory=$PWD status -sb` shows branch `dev` and only the known local changes above.
+2. `git -c safe.directory=$PWD fetch origin`, then `git -c safe.directory=$PWD checkout main` (first release only), then `git -c safe.directory=$PWD pull --ff-only origin main`. Everything is live as soon as the files change, so do step 3 straight away.
+3. On a web server (SSM or SSH), in the project folder as `apache`: `php artisan migrate:status` and read the pending list, then `php artisan migrate --force`.
+4. `php artisan config:cache && php artisan route:cache && php artisan view:cache` once (the cache files are on the shared storage). Then `php artisan queue:restart` (workers on all servers stop and restart if they share the database cache). Restart the supervisor program of this project only on the server that runs it.
+5. Fix ownership of files created by the root pull: `find /root/websites/prod/agilityeco.net -path '*/vendor' -prune -o -path '*/storage' -prune -o -path '*/.git' -prune -o -path '*/node_modules' -prune -o -user root -exec chown apache:apache {} +`. Do the same check for `bootstrap/cache` (the caches from step 4 must be owned by `apache`).
+6. Check: pending migrations 0, no new errors in `storage/logs/laravel.log`, login works on the web and with the current app (2.4.0), a test job allocates, one email goes out once, queue `queue_failed_jobs` is empty.
+7. Server settings (compression, HTTP/2, OPcache, Redis cache) follow `docs/deploy/phase-1-server-settings.md`. Deploy the code first.
 
 ### Rollback
 
-- Code: `git checkout <previous commit or tag>` and `php artisan config:cache`; restart the queue worker.
-- Database: migrations are additive. Rolling back is only needed if a migration itself failed. One migration (the `jobs` index) has no `down()`; do not roll it back. Restore from the dump only as a last resort.
+1. **Database first.** The migration `2026_12_16_000001_add_booking_key_to_jobs_and_bookings` must be rolled back while the new code is still there. Old code sends every column to the phones, so a leftover `booking_key` column breaks the current app's sync:
+   `php artisan migrate:rollback --path=database/migrations/2026_12_16_000001_add_booking_key_to_jobs_and_bookings.php --force`.
+   Use `--path`, never a plain `migrate:rollback`: one earlier migration (the `jobs` index) has no `down()`.
+2. Code: on the SFTP instance `git -c safe.directory=$PWD checkout prod-before-release-1` (a detached HEAD, which is fine for a rollback).
+3. Fix ownership (release step 5), `php artisan config:cache`, `php artisan queue:restart`.
+4. Other migrations are additive and stay in place. Restore the snapshot only as a last resort.
 
 ## Rules
 
-- Staging only uses `stage`; production only uses `main`.
+- Staging only uses `stage`; production only uses `main` (after Release 1).
+- Do not pull in the production folder before release night: it is live at once on every web server.
 - Never push to `main` without the user's go-ahead.
 - Never paste keys or passwords into commands, tickets or chat.
