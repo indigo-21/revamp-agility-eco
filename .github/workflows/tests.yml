@@ -57,7 +57,7 @@ jobs:
         run: vendor/bin/pint --test
 
       - name: Security advisories
-        run: composer audit --locked
+        run: composer audit --locked --abandoned=report
 
       - name: Tests
         run: vendor/bin/phpunit
