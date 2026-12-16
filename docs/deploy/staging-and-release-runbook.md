@@ -31,6 +31,8 @@ Hotfix: branch from `main`, fix, merge into `main`, then merge `main` back into 
 | `VONAGE_API_KEY`, `VONAGE_API_SECRET` | blank (no SMS), **or** set together with `VONAGE_ALLOWED_RECIPIENTS` | Real keys on staging are only allowed together with an allow-list |
 | `VONAGE_ALLOWED_RECIPIENTS` | comma-separated test numbers | When set, SMS (including login codes) goes to these numbers only; any other number is skipped and logged |
 
+**Status (2026-12-16):** SMS is on for staging with real keys and an allow-list of two test numbers (kept only in the server `.env`, not in git). Any other number is skipped and logged. Real keys were restored from `/var/backups/stage-ami-20261215/env.bak`; the `.env` before the change is `/var/backups/stage-ami-20261216/env.before-sms`.
+
 Numbers match on their last 9 digits, so `+44 7700 900111`, `07700900111` and `447700900111` are the same number.
 
 ### Deploy `dev` to staging
