@@ -64,6 +64,9 @@ Queue table is `queue_jobs`, failed jobs table is `queue_failed_jobs`.
 
 ### Production queue and scheduler (read from the live process list, 2026-12-16)
 
+**Status: clean-up done on 2026-12-16 at 03:54 UTC.** One supervisor, one worker (`--queue=job-allocation,default`) and one scheduler now run. The config backups are `/root/agilityeco-queue.conf.bak-20261216` and `/root/supervisord.conf.bak-20261216`. The text below records how it was found and what was done. Still open: a systemd unit so supervisord starts after a reboot, and `supervisorctl reread && supervisorctl update` instead of starting a second supervisord at each deploy.
+
+
 The server `agilityeco-2026-03-10` (10.0.0.236) runs, all as `apache`:
 
 - **Three `supervisord` processes** (started 22 Apr, 22 Sep and 30 Oct), none reachable by `supervisorctl` (`/tmp/supervisor.sock` is missing).
