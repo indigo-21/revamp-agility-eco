@@ -14,7 +14,6 @@ class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        // return "Login API is disabled for now";
 
         $request->validate([
             'email' => 'required|email',
@@ -43,9 +42,6 @@ class AuthController extends Controller
         }
 
         if (!Auth::attempt($request->only('email', 'password'))) {
-            // return response()->json([
-            //     'message' => 'Invalid credentials'
-            // ], 401);
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);

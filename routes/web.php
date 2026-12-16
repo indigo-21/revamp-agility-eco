@@ -43,9 +43,6 @@ use App\Services\PostLoginRedirectService;
 
 
 
-// Route::get('/dashboard', function () {
-//     return view('dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', function () {
@@ -70,7 +67,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('navigation.access:job')->group(function () {
         Route::resource('job', JobController::class);
         Route::patch('job/{id}/closeJob', [JobController::class, 'closeJob']);
-        // Route::get('getQueueJobs', [JobController::class, 'getQueueJobs']);
     });
 
     // Job CSV export: allow users with view permission on Job screen

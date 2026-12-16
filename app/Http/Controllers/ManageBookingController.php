@@ -14,18 +14,8 @@ class ManageBookingController extends Controller
     {
 
         return $manageBookingsDataTable->render('pages.booking.manage-booking.index');
-        // $propertyInspector = PropertyInspector::find(auth()->user()->propertyInspector?->id);
 
-        // $jobs = Job::selectRaw('*, SUBSTRING(job_number, 1, LENGTH(job_number) - 3) as job_group')
-        //     ->groupBy('job_group')
-        //     ->where('job_status_id', 1)
-        //     ->when($propertyInspector, function ($query) use ($propertyInspector) {
-        //         return $query->where('property_inspector_id', $propertyInspector->id);
-        //     })
-        //     ->get();
 
-        // return view('pages.booking.manage-booking.index')
-        //     ->with('jobs', $jobs);
     }
 
     public function edit(string $job_number)

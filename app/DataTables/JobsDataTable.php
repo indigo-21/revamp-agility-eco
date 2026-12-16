@@ -274,20 +274,14 @@ class JobsDataTable extends DataTable
             ->dom('Blfrtip')
             ->parameters([
                 'scrollX' => true, // Enable horizontal scrolling if needed
-                // 'responsive' => true,
                 'autoWidth' => true,
                 'lengthMenu' => [[10, 25, 50, 100], [10, 25, 50, 100]],
                 'pageLength' => 10,
             ])
             ->buttons([
-                // Button::make('excel'),
                 Button::make('csv')
                     ->text('CSV')
                     ->action("function (e, dt, node, config) {\n    var params = dt.ajax.params();\n    var urlParams = new URLSearchParams(window.location.search);\n\n    params.search = params.search || {};\n    params.search.value = dt.search() || '';\n    params.search.regex = false;\n\n    params.columns = params.columns || [];\n    params.columns.forEach(function (col, idx) {\n        col.search = col.search || {};\n        col.search.value = dt.column(idx).search() || '';\n        col.search.regex = false;\n    });\n\n    urlParams.forEach(function (value, key) {\n        params[key] = value;\n    });\n\n    var form = $('<form>', {\n        method: 'POST',\n        action: '".route('job.export.csv.post')."'\n    });\n\n    var token = $('meta[name=\"csrf-token\"]').attr('content');\n    if (token) {\n        form.append($('<input>', { type: 'hidden', name: '_token', value: token }));\n    }\n\n    var appendInputs = function (prefix, value) {\n        if (Array.isArray(value)) {\n            value.forEach(function (v, i) {\n                appendInputs(prefix + '[' + i + ']', v);\n            });\n            return;\n        }\n\n        if (value !== null && typeof value === 'object') {\n            Object.keys(value).forEach(function (k) {\n                appendInputs(prefix + '[' + k + ']', value[k]);\n            });\n            return;\n        }\n\n        form.append($('<input>', { type: 'hidden', name: prefix, value: value }));\n    };\n\n    Object.keys(params).forEach(function (key) {\n        appendInputs(key, params[key]);\n    });\n\n    $('body').append(form);\n    form.submit();\n}"),
-                // Button::make('pdf'),
-                // Button::make('print'),
-                // Button::make('reset'),
-                // Button::make('reload')
             ]);
     }
 
@@ -297,11 +291,6 @@ class JobsDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            // Column::computed('action')
-            //       ->exportable(false)
-            //       ->printable(false)
-            //       ->width(60)
-            //       ->addClass('text-center'),
             Column::make('id')
                 ->title('Job ID'),
             Column::make('job_number'),
@@ -340,8 +329,6 @@ class JobsDataTable extends DataTable
                 ->printable(false)
                 ->width(60)
                 ->addClass('text-center'),
-            // Column::make('created_at'),
-            // Column::make('updated_at'),
         ];
     }
 

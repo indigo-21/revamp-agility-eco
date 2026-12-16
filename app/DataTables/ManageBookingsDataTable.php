@@ -207,7 +207,6 @@ class ManageBookingsDataTable extends DataTable
             ->addTableClass('table table-bordered table-striped text-center')
             ->parameters([
                 'scrollX' => true, // Enable horizontal scrolling if needed
-                // 'responsive' => true,
                 'autoWidth' => true,
                 'lengthMenu' => [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 'pageLength' => 10,
@@ -216,8 +215,6 @@ class ManageBookingsDataTable extends DataTable
                 Button::make('csv')
                     ->text('CSV')
                     ->action($this->exportAllAction('csv')),
-                // Button::make('reset'),
-                // Button::make('reload')
             ]);
     }
 

@@ -12,7 +12,6 @@ class MailService
         $convertedBody = str_replace(array_keys($data), array_values($data), $template);
 
         Mail::send([], [], function ($message) use ($convertedBody, $email, $subject, $employerEmail, $bcc, $file) {
-            // $message->to('james.zarsuelo@indigo21.com')
             $message->to($email)
                 ->subject($subject)
                 ->html($convertedBody, 'text/html');
@@ -20,7 +19,6 @@ class MailService
             // Add BCC if needed
             if ($bcc && filled($employerEmail)) {
                 $message->bcc($employerEmail);
-                // $message->bcc([$employerEmail, 'james.zarsuelo@indigo21.com', 'christine.carillo@indigo21.com']);
             }
 
             if ($file !== null) {

@@ -26,12 +26,6 @@ class CompletedJobPhotoController extends Controller
             $photo->storeAs('completed_job_photos', $imageName, 'public');
 
             return $imageName;
-            // return response()->json([
-            //     'filename' => $photo->getClientOriginalName(),
-            //     'mime_type' => $photo->getMimeType(),
-            //     'size' => $photo->getSize(),
-            //     'name' => $photo->getClientOriginalName(),
-            // ]);
         } else {
             return response()->json(['error' => 'No file received.'], 400);
         }

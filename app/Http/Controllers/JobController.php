@@ -86,7 +86,6 @@ class JobController extends Controller
         }
 
         return response()->json($job);
-        // return response()->json($request);
     }
 
     /**
@@ -406,15 +405,7 @@ class JobController extends Controller
         ]);
     }
 
-    // public function getQueueJobs()
-    // {
-    //     $queueJobs = QueueJob::where('queue', 'job-allocation')
-    //         ->count();
 
-    //     return Response::json([
-    //         'queue_jobs_count' => $queueJobs
-    //     ]);
-    // }
 
     /**
      * Get detailed queue status for progress tracking

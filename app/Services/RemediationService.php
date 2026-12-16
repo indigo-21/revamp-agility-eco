@@ -31,10 +31,6 @@ class RemediationService
         $maximumAppeals = $job->client->clientSlaMetric->maximum_number_appeals;
         $message = '';
 
-        // return response()->json([
-        //     'maximumRemediation' => (int) $maximumRemediation,
-        //     'completedJob' => $completedJob->remediation,
-        // ]);
 
         if ($request->remediationType) {
             switch ($request->remediationType) {
@@ -57,7 +53,6 @@ class RemediationService
                     // send email
 
                     $emailTemplates = MessageTemplate::where('data_id', 2)
-                        // ->where('is_active', 1)
                         ->where('type', 'email')
                         ->where('uphold_type', 'remediation')
                         ->where('is_active', 1)
@@ -83,7 +78,6 @@ class RemediationService
                     // send email
 
                     $emailTemplates = MessageTemplate::where('data_id', 2)
-                        // ->where('is_active', 1)
                         ->where('type', 'email')
                         ->where('uphold_type', 'appeal')
                         ->where('is_active', 1)

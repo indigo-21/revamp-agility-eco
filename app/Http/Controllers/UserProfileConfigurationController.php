@@ -50,7 +50,6 @@ class UserProfileConfigurationController extends Controller
 
         $navigationLists = Navigation::all();
         $accessLevel = AccountLevel::findOrFail($id);
-        // $userNavigations = UserNavigation::where('account_level_id', $id)->get()->keyBy('navigation_id');
 
         return view('pages.platform-configuration.user-profile-configuration.form')
             ->with('navigationLists', $navigationLists)
@@ -80,7 +79,6 @@ class UserProfileConfigurationController extends Controller
             ]);
         }
 
-        // $userProfileConfiguration = new UserNavigation;
 
         $userProfileConfiguration = UserNavigation::where('account_level_id', $request->account_level_id)
             ->where('navigation_id', $id)

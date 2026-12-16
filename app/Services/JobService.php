@@ -70,9 +70,7 @@ class JobService
 
             self::storeJobCustomer($request, $job->id);
             self::storeJobProperty($request, $job->id);
-            // if ($job_status != 8) {
             self::storeJobMeasure($measure, $measure_data, $job->id);
-            // }
         }
 
 
@@ -271,8 +269,6 @@ class JobService
         $job_number = '';
         $first_job_number = 1;
 
-        // $last_job = Job::orderBy('created_at', 'desc')
-        //     ->first();
 
         // Include trashed rows when determining the last job and duplicates to
         // avoid generating a job_number that collides with a soft-deleted record.

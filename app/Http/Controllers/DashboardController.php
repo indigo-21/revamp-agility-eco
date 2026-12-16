@@ -76,9 +76,6 @@ class DashboardController extends Controller
             })
             ->groupBy('jobs.installer_id', 'job_measures.measure_id', 'jobs.scheme_id')
             ->havingRaw('SUM(CASE WHEN jobs.job_status_id = 16 THEN 1 ELSE 0 END) > 0')
-            // ->when(request()->has('installer_id'), function ($query) {
-            //     return $query->where('jobs.installer_id', request('installer_id'));
-            // })
             ->get()
             ->map(function ($item) {
                 return [

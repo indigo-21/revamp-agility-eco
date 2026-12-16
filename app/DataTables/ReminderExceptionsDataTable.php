@@ -221,7 +221,6 @@ class ReminderExceptionsDataTable extends DataTable
             ->addTableClass('table table-bordered table-striped text-center')
             ->parameters([
                 'scrollX' => true, // Enable horizontal scrolling if needed
-                // 'responsive' => true,
                 'autoWidth' => true,
             ])
             ->selectStyleSingle()
@@ -230,8 +229,6 @@ class ReminderExceptionsDataTable extends DataTable
                 Button::make('csv'),
                 Button::make('pdf'),
                 Button::make('print'),
-                // Button::make('reset'),
-                // Button::make('reload')
             ]);
     }
 

@@ -243,11 +243,8 @@ class DataSyncController extends Controller
             echo ']';
         }, 200, ['Content-Type' => 'application/json']);
 
-        // $model = $modelMap[$request->table];
 
-        // $data = $model::all();
 
-        // return response()->json($data);
     }
 
 

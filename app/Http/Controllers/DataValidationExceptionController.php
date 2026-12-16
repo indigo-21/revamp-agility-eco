@@ -146,7 +146,6 @@ class DataValidationExceptionController extends Controller
                                     $job->scheme_id = $scheme_data?->id;
 
                                     $result = (new JobService)->update($job, $measure);
-                                    // $test[] = $result;
                                     DataException::where('id', $dataException->id)->delete();
                                 }
 
@@ -164,7 +163,6 @@ class DataValidationExceptionController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 423);
         }
 
-        // return response()->json($test);
 
         $message = 'Data validation exceptions processed successfully.';
         if (count($missingJobs) > 0) {

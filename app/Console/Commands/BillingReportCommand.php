@@ -55,7 +55,6 @@ class BillingReportCommand extends Command
         $totalUsers = $users + $propertyInspector + $thirdParty;
 
         $email = 'sheila.fineberg@indigo21.com';
-        // $email = 'christine.carillo@indigo21.com';
         $subject = 'AMI Charges for ' . $previousMonth->format('F Y');
         $bcc = ['james.zarsuelo@indigo21.com', 'christine.carillo@indigo21.com'];
 

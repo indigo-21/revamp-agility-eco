@@ -47,20 +47,8 @@ class InstallerConfigurationController extends Controller
         $installer->sent_available = $request->sent_available;
         $installer->save();
 
-        // $installerClients = json_decode($request->input('clientsArray'), true);
 
-        // foreach ($installerClients as $installerClient) {
-        //     $client = new InstallerClient();
-        //     $client->installer_id = $installer->id;
-        //     $client->client_id = $installerClient['suffix'];
-        //     $client->tmln = $installerClient['tmln'];
-        //     $client->save();
-        // }
 
-        // return response()->json([
-        //     'status' => 'success',
-        //     'message' => 'Data processed successfully',
-        // ]);
 
         return redirect()->route('installer-configuration.index');
     }

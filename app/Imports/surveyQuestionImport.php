@@ -23,7 +23,6 @@ class surveyQuestionImport implements ToModel,WithHeadingRow
     public function model(array $row)
     {
 
-        // dd($row);
         return new SurveyQuestion([
             'survey_question_set_id'         => $this->surveyQuestionSetId,
             'measure_cat'                   => $row['sq_measure_cat'] ,

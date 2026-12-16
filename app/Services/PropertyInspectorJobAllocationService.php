@@ -91,7 +91,6 @@ class PropertyInspectorJobAllocationService
         // Everything the filters read is loaded here: this runs inside the
         // allocation lock, so queries must not grow with job history.
         return PropertyInspector::where('is_active', 1)
-            // ->where('id_expiry', '>=', now())
             ->with([
                 'propertyInspectorPostcodes.outwardPostcode',
                 'propertyInspectorJobTypes',
@@ -157,7 +156,6 @@ class PropertyInspectorJobAllocationService
 
         $property_inspector_pool = $this->property_inspector->filter(function ($property_inspector) use ($measure_data) {
             foreach ($property_inspector->propertyInspectorMeasures as $inspector_job_measure) {
-                // if ($inspector_job_measure->measure_id == $measure_data->id && $inspector_job_measure->expiry >= now()) {
                 if ($inspector_job_measure->measure_id == $measure_data->id ) {
                     return true;
                 }
@@ -203,12 +201,7 @@ class PropertyInspectorJobAllocationService
 
             $days_available -= $booking_date;
 
-            // $sicknessHolidays = SicknessHoliday::where('property_inspector_id', $property_inspector->id)
-            //     ->whereBetween('start_date', [$start_date, $end_date])
-            //     ->orWhereBetween('end_date', [$start_date, $end_date])
-            //     ->count();
 
-            // $days_available -= $sicknessHolidays;
 
             // apply the pi unbooked_jobs dates
             $total_available_days = $days_available * $property_inspector->hours_spent - $property_inspector->unbooked_count;

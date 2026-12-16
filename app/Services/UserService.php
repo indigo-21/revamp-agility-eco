@@ -47,7 +47,6 @@ class UserService
         if (!$user_id) {
             $appName = config('app.name');
             $appUrl = config('app.url');
-            // $email = 'james.zarsuelo@indigo21.com';
             $subject = "Welcome to $appName – Your Account Details";
 
             $token = Password::createToken($user);

@@ -59,9 +59,7 @@ class SurveyQuestionSetController extends Controller
             "surveyQuestionSets"=> SurveyQuestionSet::find($id),
             "surveyQuestions"   => SurveyQuestion::where('survey_question_set_id',$id)->get(),
         ];
-        // dd( $surveyQuestionSets);
         return view('pages.platform-configuration.survey-question-set.show', $data);
-        // return view('pages.platform-configuration.survey-question-set.show',compact('surveyQuestionSets'));
       
     }
 
